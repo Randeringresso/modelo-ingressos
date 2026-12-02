@@ -256,7 +256,12 @@ function emit(name, ecommerce, opts={}){
   const ud = googleUserData(); if(ud && name==="purchase") dl.user_data = ud;
   if(opts.extra) Object.assign(dl, opts.extra);
   dataLayer.push(prune(dl)); row.browser.push("dataLayer");
-  if(S.consent!=="granted"){ row.browser.push("sem consentimento: plataformas bloqueadas"); renderDbg(); return event_id; }
+  if(S.consent!=="granted"){ row.browser.push("aguardando consentimento"); PENDING.push({row,name,ecommerce,event_id,opts}); renderDbg(); return event_id; }
+  sendPlatforms(row,name,ecommerce,event_id,opts); return event_id;
+}
+const PENDING=[]; // eventos antes do aceite: reenviados às plataformas com o MESMO event_id
+function sendPlatforms(row,name,ecommerce,event_id,opts){
+  const [mName,mType,tName] = MAP[name] || [null,null,null];
   // GA4 + Google Ads
   if(CFG.GA4_ID) row.browser.push("GA4 (via GTM)");
   if(CFG.ADS_ID && name==="purchase") row.browser.push("Google Ads (via GTM)");
@@ -274,16 +279,17 @@ function emit(name, ecommerce, opts={}){
       .catch(e=>{row.server="falha: "+e.message;row.serverCls="bad";renderDbg();});
   }
   if(opts.server){ row.server=opts.server.text; row.serverCls=opts.server.cls; row.detail=opts.server.detail; }
-  renderDbg(); return event_id;
+  renderDbg();
 }
 function pageView(type){ dataLayer.push(pageContext(type, type==="home"?null:(S.ev&&S.ev.event_id))); emit("page_view", null, {extra:{page_type:type}}); }
 
 /* =========================================================================
    CONSENTIMENTO
    ========================================================================= */
-function grantAll(){ gtag('consent','update',{ad_storage:'granted',analytics_storage:'granted',ad_user_data:'granted',ad_personalization:'granted'}); ensureFbp(); loadMeta(); loadTikTok(); }
+function grantAll(){ gtag('consent','update',{ad_storage:'granted',analytics_storage:'granted',ad_user_data:'granted',ad_personalization:'granted'}); ensureFbp(); loadMeta(); loadTikTok();
+  while(PENDING.length){ const p=PENDING.shift(); p.row.browser=p.row.browser.filter(x=>x!=="aguardando consentimento"); sendPlatforms(p.row,p.name,p.ecommerce,p.event_id,p.opts); } }
 function applyConsent(v){ S.consent=v; store.set("consent",v); $("#consent").hidden=true; dataLayer.push({event:"consent_update", event_id:uuid(), consent_status:v});
-  if(v==="granted"){ grantAll(); route(); } else { if(window.fbq) fbq('consent','revoke'); renderDbg(); } }
+  if(v==="granted"){ grantAll(); renderDbg(); } else { PENDING.length=0; if(window.fbq) fbq('consent','revoke'); renderDbg(); } }
 $("#cAccept").onclick=()=>applyConsent("granted"); $("#cDeny").onclick=()=>applyConsent("denied");
 if(!S.consent) $("#consent").hidden=false; else if(S.consent==="granted") grantAll();
 
