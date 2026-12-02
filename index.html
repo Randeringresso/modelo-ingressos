@@ -155,6 +155,7 @@ const api = (path, body) => fetch(CFG.API+path, body ? {method:"POST",headers:{"
    ESTADO
    ========================================================================= */
 const S = { consent: store.get("consent"), catalog:[], ev:null, sector:null, batch:null, cart: ss.get("cart")||{}, buyer: store.get("buyer"), payment:null, order: ss.get("order"), log:[] };
+if(S.buyer && (S.buyer.first || S.buyer.zip)){ const o=S.buyer; S.buyer={first_name:o.first_name||o.first, last_name:o.last_name||o.last, email:o.email, phone:o.phone, postal_code:o.postal_code||o.zip}; store.set("buyer",S.buyer); } // migra cadastro da versão antiga
 let anonId = store.get("anon_id"); if(!anonId){anonId=uuid(); store.set("anon_id",anonId);}
 
 /* =========================================================================
@@ -202,13 +203,14 @@ function metaMatch(){
   return d;
 }
 function googleUserData(){ // Enhanced Conversions (Google faz o hash)
-  const b=S.buyer; if(!b) return null; let p=b.phone.replace(/\D/g,""); if(!p.startsWith("55")) p="55"+p;
-  return {email:b.email.trim().toLowerCase(), phone_number:"+"+p, address:{first_name:b.first_name.trim(), last_name:b.last_name.trim(), postal_code:b.postal_code.replace(/\D/g,""), city:S.ev?S.ev.city:null, region:S.ev?S.ev.state:null, country:"BR"}};
+  const b=S.buyer; if(!b || !b.email) return null; let p=String(b.phone||"").replace(/\D/g,""); if(p && !p.startsWith("55")) p="55"+p;
+  const ud={email:String(b.email).trim().toLowerCase(), address:{first_name:String(b.first_name||"").trim()||undefined, last_name:String(b.last_name||"").trim()||undefined, postal_code:String(b.postal_code||"").replace(/\D/g,"")||undefined, city:S.ev?S.ev.city:undefined, region:S.ev?S.ev.state:undefined, country:"BR"}};
+  if(p) ud.phone_number="+"+p; return ud;
 }
 async function identifyAll(){
   if(window.fbq) fbq('init', CFG.META_PIXEL_ID, metaMatch());
   const ud=googleUserData(); if(ud && (CFG.GA4_ID||CFG.ADS_ID)) gtag('set','user_data',ud);
-  if(window.ttq && S.buyer){ const p="+"+ud.phone_number.replace(/\D/g,""); ttq.identify({email:await sha256(ud.email), phone_number:await sha256(p), external_id:await sha256(anonId)}); }
+  if(window.ttq && ud){ const idn={email:await sha256(ud.email), external_id:await sha256(anonId)}; if(ud.phone_number) idn.phone_number=await sha256(ud.phone_number); ttq.identify(idn); }
 }
 
 /* =========================================================================
@@ -415,8 +417,8 @@ $("#dbgToggle").onclick=()=>{ $("#dbg").classList.toggle("open"); renderDbg(); }
 /* =========================================================================
    INÍCIO: carrega o catálogo do back-end
    ========================================================================= */
-api("/order?action=catalog").then(c=>{ S.catalog=c; renderDbg(); route(); })
-  .catch(()=>{ $("#app").innerHTML=`<p class="bad">Não foi possível carregar os eventos. Tente de novo.</p>`; });
+api("/order?action=catalog").then(c=>{ S.catalog=c; try{ renderDbg(); route(); }catch(err){ console.error("[modelo] erro ao abrir a tela", err); $("#app").innerHTML=`<p class="bad">Erro ao abrir a página: ${esc(err.message)}</p>`; } })
+  .catch(err=>{ console.error("[modelo] catálogo", err); $("#app").innerHTML=`<p class="bad">Não foi possível carregar os eventos. Tente de novo.</p>`; });
 }
 </script>
 </body>
