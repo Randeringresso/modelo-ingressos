@@ -1,0 +1,482 @@
+{
+  "contexto_da_pagina": {
+    "page_type": "home",
+    "site_language": "pt-BR",
+    "currency": "BRL",
+    "user": {
+      "logged_in": false,
+      "external_id_hash": null,
+      "customer_type": "new"
+    }
+  },
+  "page_view": {
+    "event": "page_view",
+    "event_id": "54d244a3-e2ab-4bfe-ac93-5aef191f87c6",
+    "page_type": "home"
+  },
+  "view_item_list": {
+    "event": "view_item_list",
+    "event_id": "edc861e2-f288-4171-bb5d-e3f18cd70390",
+    "ecommerce": {
+      "item_list_id": "home",
+      "item_list_name": "Próximos eventos",
+      "items": [
+        {
+          "item_id": "nv27-pista-l2-inteira",
+          "item_name": "Festival Noite de Verão 2027 - Pista - Inteira",
+          "item_brand": "Ingresso Certo Produções",
+          "item_category": "Ingresso",
+          "item_category2": "Pista",
+          "item_category3": "Inteira",
+          "item_variant": "2º lote",
+          "affiliation": "Sua Bilheteria",
+          "price": 80,
+          "quantity": 1,
+          "index": 0,
+          "item_list_id": "home"
+        }
+      ]
+    }
+  },
+  "consent_update": {
+    "event": "consent_update",
+    "event_id": "fb75831d-d75c-4362-907c-0fc735b7c7a7",
+    "consent_status": "granted"
+  },
+  "view_item": {
+    "event": "view_item",
+    "event_id": "21ad518d-05cd-451b-8328-1ada405bf685",
+    "event_context": {
+      "event_code": "SHOW_2027_001",
+      "event_name": "Festival Noite de Verão 2027",
+      "artist_name": "Line-up Noite de Verão",
+      "producer_id": "PROD_001",
+      "producer_name": "Ingresso Certo Produções",
+      "organizer": "Ingresso Certo Produções",
+      "event_city": "Brasília",
+      "event_state": "DF",
+      "event_date": "2027-02-20",
+      "event_genre": "Festival",
+      "venue_name": "Arena Lago Sul"
+    },
+    "ecommerce": {
+      "currency": "BRL",
+      "value": 80,
+      "items": [
+        {
+          "item_id": "nv27-pista-l2-inteira",
+          "item_name": "Festival Noite de Verão 2027 - Pista - Inteira",
+          "item_brand": "Ingresso Certo Produções",
+          "item_category": "Ingresso",
+          "item_category2": "Pista",
+          "item_category3": "Inteira",
+          "item_variant": "2º lote",
+          "affiliation": "Sua Bilheteria",
+          "price": 80,
+          "quantity": 1
+        }
+      ]
+    }
+  },
+  "select_sector": {
+    "event": "select_sector",
+    "event_id": "259efc09-a80a-4c51-a52b-b2e89f6b9a53",
+    "event_context": {
+      "event_code": "SHOW_2027_001",
+      "event_name": "Festival Noite de Verão 2027",
+      "artist_name": "Line-up Noite de Verão",
+      "producer_id": "PROD_001",
+      "producer_name": "Ingresso Certo Produções",
+      "organizer": "Ingresso Certo Produções",
+      "event_city": "Brasília",
+      "event_state": "DF",
+      "event_date": "2027-02-20",
+      "event_genre": "Festival",
+      "venue_name": "Arena Lago Sul"
+    },
+    "ecommerce": {
+      "currency": "BRL",
+      "value": 120,
+      "items": [
+        {
+          "item_id": "nv27-pista-l2-inteira",
+          "item_name": "Festival Noite de Verão 2027 - Pista - Inteira",
+          "item_brand": "Ingresso Certo Produções",
+          "item_category": "Ingresso",
+          "item_category2": "Pista",
+          "item_category3": "Inteira",
+          "item_variant": "2º lote",
+          "affiliation": "Sua Bilheteria",
+          "price": 80,
+          "quantity": 1
+        },
+        {
+          "item_id": "nv27-pista-l2-meia",
+          "item_name": "Festival Noite de Verão 2027 - Pista - Meia-entrada",
+          "item_brand": "Ingresso Certo Produções",
+          "item_category": "Ingresso",
+          "item_category2": "Pista",
+          "item_category3": "Meia-entrada",
+          "item_variant": "2º lote",
+          "affiliation": "Sua Bilheteria",
+          "price": 40,
+          "quantity": 1
+        }
+      ],
+      "sector_id": "pista",
+      "sector_name": "Pista"
+    }
+  },
+  "select_ticket_batch": {
+    "event": "select_ticket_batch",
+    "event_id": "c889866a-b43d-462e-a6f4-6ff8c2a64660",
+    "event_context": {
+      "event_code": "SHOW_2027_001",
+      "event_name": "Festival Noite de Verão 2027",
+      "artist_name": "Line-up Noite de Verão",
+      "producer_id": "PROD_001",
+      "producer_name": "Ingresso Certo Produções",
+      "organizer": "Ingresso Certo Produções",
+      "event_city": "Brasília",
+      "event_state": "DF",
+      "event_date": "2027-02-20",
+      "event_genre": "Festival",
+      "venue_name": "Arena Lago Sul"
+    },
+    "ecommerce": {
+      "currency": "BRL",
+      "value": 120,
+      "items": [
+        {
+          "item_id": "nv27-pista-l2-inteira",
+          "item_name": "Festival Noite de Verão 2027 - Pista - Inteira",
+          "item_brand": "Ingresso Certo Produções",
+          "item_category": "Ingresso",
+          "item_category2": "Pista",
+          "item_category3": "Inteira",
+          "item_variant": "2º lote",
+          "affiliation": "Sua Bilheteria",
+          "price": 80,
+          "quantity": 1
+        },
+        {
+          "item_id": "nv27-pista-l2-meia",
+          "item_name": "Festival Noite de Verão 2027 - Pista - Meia-entrada",
+          "item_brand": "Ingresso Certo Produções",
+          "item_category": "Ingresso",
+          "item_category2": "Pista",
+          "item_category3": "Meia-entrada",
+          "item_variant": "2º lote",
+          "affiliation": "Sua Bilheteria",
+          "price": 40,
+          "quantity": 1
+        }
+      ],
+      "sector_id": "pista",
+      "sector_name": "Pista",
+      "batch_id": "pista-l2",
+      "batch_name": "2º lote"
+    }
+  },
+  "add_to_cart": {
+    "event": "add_to_cart",
+    "event_id": "acaa554f-8a58-4a7d-b2c5-700d82dae255",
+    "event_context": {
+      "event_code": "SHOW_2027_001",
+      "event_name": "Festival Noite de Verão 2027",
+      "artist_name": "Line-up Noite de Verão",
+      "producer_id": "PROD_001",
+      "producer_name": "Ingresso Certo Produções",
+      "organizer": "Ingresso Certo Produções",
+      "event_city": "Brasília",
+      "event_state": "DF",
+      "event_date": "2027-02-20",
+      "event_genre": "Festival",
+      "venue_name": "Arena Lago Sul"
+    },
+    "ecommerce": {
+      "currency": "BRL",
+      "value": 80,
+      "items": [
+        {
+          "item_id": "nv27-pista-l2-inteira",
+          "item_name": "Festival Noite de Verão 2027 - Pista - Inteira",
+          "item_brand": "Ingresso Certo Produções",
+          "item_category": "Ingresso",
+          "item_category2": "Pista",
+          "item_category3": "Inteira",
+          "item_variant": "2º lote",
+          "affiliation": "Sua Bilheteria",
+          "price": 80,
+          "quantity": 1
+        }
+      ]
+    }
+  },
+  "apply_coupon": {
+    "event": "apply_coupon",
+    "event_id": "c7dbf012-36eb-435a-8e61-68a86a2678a2",
+    "event_context": {
+      "event_code": "SHOW_2027_001",
+      "event_name": "Festival Noite de Verão 2027",
+      "artist_name": "Line-up Noite de Verão",
+      "producer_id": "PROD_001",
+      "producer_name": "Ingresso Certo Produções",
+      "organizer": "Ingresso Certo Produções",
+      "event_city": "Brasília",
+      "event_state": "DF",
+      "event_date": "2027-02-20",
+      "event_genre": "Festival",
+      "venue_name": "Arena Lago Sul"
+    },
+    "ecommerce": {
+      "currency": "BRL",
+      "value": 108,
+      "items": [
+        {
+          "item_id": "nv27-pista-l2-inteira",
+          "item_name": "Festival Noite de Verão 2027 - Pista - Inteira",
+          "item_brand": "Ingresso Certo Produções",
+          "item_category": "Ingresso",
+          "item_category2": "Pista",
+          "item_category3": "Inteira",
+          "item_variant": "2º lote",
+          "affiliation": "Sua Bilheteria",
+          "price": 72,
+          "quantity": 1
+        },
+        {
+          "item_id": "nv27-pista-l2-meia",
+          "item_name": "Festival Noite de Verão 2027 - Pista - Meia-entrada",
+          "item_brand": "Ingresso Certo Produções",
+          "item_category": "Ingresso",
+          "item_category2": "Pista",
+          "item_category3": "Meia-entrada",
+          "item_variant": "2º lote",
+          "affiliation": "Sua Bilheteria",
+          "price": 36,
+          "quantity": 1
+        }
+      ],
+      "coupon": "VERAO10",
+      "discount": 12
+    }
+  },
+  "begin_checkout": {
+    "event": "begin_checkout",
+    "event_id": "30000e1b-6a44-42e7-a012-38594ca7f645",
+    "event_context": {
+      "event_code": "SHOW_2027_001",
+      "event_name": "Festival Noite de Verão 2027",
+      "artist_name": "Line-up Noite de Verão",
+      "producer_id": "PROD_001",
+      "producer_name": "Ingresso Certo Produções",
+      "organizer": "Ingresso Certo Produções",
+      "event_city": "Brasília",
+      "event_state": "DF",
+      "event_date": "2027-02-20",
+      "event_genre": "Festival",
+      "venue_name": "Arena Lago Sul"
+    },
+    "ecommerce": {
+      "currency": "BRL",
+      "value": 108,
+      "items": [
+        {
+          "item_id": "nv27-pista-l2-inteira",
+          "item_name": "Festival Noite de Verão 2027 - Pista - Inteira",
+          "item_brand": "Ingresso Certo Produções",
+          "item_category": "Ingresso",
+          "item_category2": "Pista",
+          "item_category3": "Inteira",
+          "item_variant": "2º lote",
+          "affiliation": "Sua Bilheteria",
+          "price": 72,
+          "quantity": 1
+        },
+        {
+          "item_id": "nv27-pista-l2-meia",
+          "item_name": "Festival Noite de Verão 2027 - Pista - Meia-entrada",
+          "item_brand": "Ingresso Certo Produções",
+          "item_category": "Ingresso",
+          "item_category2": "Pista",
+          "item_category3": "Meia-entrada",
+          "item_variant": "2º lote",
+          "affiliation": "Sua Bilheteria",
+          "price": 36,
+          "quantity": 1
+        }
+      ],
+      "coupon": "VERAO10"
+    }
+  },
+  "add_payment_info": {
+    "event": "add_payment_info",
+    "event_id": "6411753c-c18d-4fbd-ab36-e92a11739b6a",
+    "event_context": {
+      "event_code": "SHOW_2027_001",
+      "event_name": "Festival Noite de Verão 2027",
+      "artist_name": "Line-up Noite de Verão",
+      "producer_id": "PROD_001",
+      "producer_name": "Ingresso Certo Produções",
+      "organizer": "Ingresso Certo Produções",
+      "event_city": "Brasília",
+      "event_state": "DF",
+      "event_date": "2027-02-20",
+      "event_genre": "Festival",
+      "venue_name": "Arena Lago Sul"
+    },
+    "ecommerce": {
+      "currency": "BRL",
+      "value": 108,
+      "items": [
+        {
+          "item_id": "nv27-pista-l2-inteira",
+          "item_name": "Festival Noite de Verão 2027 - Pista - Inteira",
+          "item_brand": "Ingresso Certo Produções",
+          "item_category": "Ingresso",
+          "item_category2": "Pista",
+          "item_category3": "Inteira",
+          "item_variant": "2º lote",
+          "affiliation": "Sua Bilheteria",
+          "price": 72,
+          "quantity": 1
+        },
+        {
+          "item_id": "nv27-pista-l2-meia",
+          "item_name": "Festival Noite de Verão 2027 - Pista - Meia-entrada",
+          "item_brand": "Ingresso Certo Produções",
+          "item_category": "Ingresso",
+          "item_category2": "Pista",
+          "item_category3": "Meia-entrada",
+          "item_variant": "2º lote",
+          "affiliation": "Sua Bilheteria",
+          "price": 36,
+          "quantity": 1
+        }
+      ],
+      "payment_type": "pix",
+      "coupon": "VERAO10"
+    }
+  },
+  "pix_generated": {
+    "event": "pix_generated",
+    "event_id": "edb2bd9b-1217-429f-a9c8-d89bd467594b",
+    "event_context": {
+      "event_code": "SHOW_2027_001",
+      "event_name": "Festival Noite de Verão 2027",
+      "artist_name": "Line-up Noite de Verão",
+      "producer_id": "PROD_001",
+      "producer_name": "Ingresso Certo Produções",
+      "organizer": "Ingresso Certo Produções",
+      "event_city": "Brasília",
+      "event_state": "DF",
+      "event_date": "2027-02-20",
+      "event_genre": "Festival",
+      "venue_name": "Arena Lago Sul",
+      "payment_status": "pending",
+      "fee": 10.8
+    },
+    "ecommerce": {
+      "transaction_id": "PED-ABC123",
+      "currency": "BRL",
+      "value": 108,
+      "payment_type": "pix",
+      "coupon": "VERAO10",
+      "items": [
+        {
+          "item_id": "nv27-pista-l2-inteira",
+          "item_name": "Festival Noite de Verão 2027 - Pista - Inteira",
+          "item_brand": "Ingresso Certo Produções",
+          "item_category": "Ingresso",
+          "item_category2": "Pista",
+          "item_category3": "Inteira",
+          "item_variant": "2º lote",
+          "affiliation": "Sua Bilheteria",
+          "price": 72,
+          "quantity": 1
+        },
+        {
+          "item_id": "nv27-pista-l2-meia",
+          "item_name": "Festival Noite de Verão 2027 - Pista - Meia-entrada",
+          "item_brand": "Ingresso Certo Produções",
+          "item_category": "Ingresso",
+          "item_category2": "Pista",
+          "item_category3": "Meia-entrada",
+          "item_variant": "2º lote",
+          "affiliation": "Sua Bilheteria",
+          "price": 36,
+          "quantity": 1
+        }
+      ]
+    },
+    "pix_expires_at": "2027-01-10T15:15:00Z"
+  },
+  "purchase": {
+    "event": "purchase",
+    "event_id": "purchase_PED-ABC123",
+    "event_context": {
+      "event_code": "SHOW_2027_001",
+      "event_name": "Festival Noite de Verão 2027",
+      "artist_name": "Line-up Noite de Verão",
+      "producer_id": "PROD_001",
+      "producer_name": "Ingresso Certo Produções",
+      "organizer": "Ingresso Certo Produções",
+      "event_city": "Brasília",
+      "event_state": "DF",
+      "event_date": "2027-02-20",
+      "event_genre": "Festival",
+      "venue_name": "Arena Lago Sul",
+      "payment_status": "approved",
+      "fee": 10.8
+    },
+    "ecommerce": {
+      "transaction_id": "PED-ABC123",
+      "affiliation": "Sua Bilheteria",
+      "value": 108,
+      "tax": 0,
+      "shipping": 0,
+      "currency": "BRL",
+      "coupon": "VERAO10",
+      "payment_type": "pix",
+      "items": [
+        {
+          "item_id": "nv27-pista-l2-inteira",
+          "item_name": "Festival Noite de Verão 2027 - Pista - Inteira",
+          "item_brand": "Ingresso Certo Produções",
+          "item_category": "Ingresso",
+          "item_category2": "Pista",
+          "item_category3": "Inteira",
+          "item_variant": "2º lote",
+          "affiliation": "Sua Bilheteria",
+          "price": 72,
+          "quantity": 1
+        },
+        {
+          "item_id": "nv27-pista-l2-meia",
+          "item_name": "Festival Noite de Verão 2027 - Pista - Meia-entrada",
+          "item_brand": "Ingresso Certo Produções",
+          "item_category": "Ingresso",
+          "item_category2": "Pista",
+          "item_category3": "Meia-entrada",
+          "item_variant": "2º lote",
+          "affiliation": "Sua Bilheteria",
+          "price": 36,
+          "quantity": 1
+        }
+      ]
+    },
+    "user_data": {
+      "sha256_email_address": "905231986a8c247271f571ca09ae3b15edcd8ec2fd5de9931ac02bda02a22e37",
+      "sha256_phone_number": "b0c98fc70f202b72af2d071112928fd57b27090c639389238e0a38548ba823f5",
+      "address": {
+        "country": "BR",
+        "sha256_first_name": "94aec9fbed989ece189a7e172c9cf41669050495152bc4c1dbf2a38d7fd85627",
+        "sha256_last_name": "6b75e879afd2b7c9580f4635eac10da4b26eb2111534c7d7c0d643f9dd64f03a",
+        "city": "Brasília",
+        "region": "DF"
+      }
+    },
+    "paid_at": "2027-01-10T15:03:00Z"
+  }
+}

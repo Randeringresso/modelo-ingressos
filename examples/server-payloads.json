@@ -1,0 +1,169 @@
+{
+  "_nota": "Purchase enviado pelo servidor no webhook (sendPurchase). Tokens substituidos.",
+  "meta_capi": {
+    "url": "https://graph.facebook.com/v23.0/111/events?access_token=SEU_TOKEN",
+    "body": {
+      "data": [
+        {
+          "event_name": "Purchase",
+          "event_time": 1796245806,
+          "event_id": "purchase_PED-ABC123",
+          "event_source_url": "https://bilheteria.exemplo/obrigado",
+          "action_source": "website",
+          "user_data": {
+            "em": [
+              "905231986a8c247271f571ca09ae3b15edcd8ec2fd5de9931ac02bda02a22e37"
+            ],
+            "ph": [
+              "d2275220fa2fd64258c44e50ac862e88157531e6bb23f3ea13817267686771bb"
+            ],
+            "fn": [
+              "94aec9fbed989ece189a7e172c9cf41669050495152bc4c1dbf2a38d7fd85627"
+            ],
+            "ln": [
+              "6b75e879afd2b7c9580f4635eac10da4b26eb2111534c7d7c0d643f9dd64f03a"
+            ],
+            "ct": [
+              "3fc9b36d48613cd3e9a597bb72ab2330f3fd178a44e5e0850b51f573515a2297"
+            ],
+            "st": [
+              "32c220482c68413fbf8290e3b1e49b0a85901cfcd62ab0738760568a2a6e8a57"
+            ],
+            "zp": [
+              "027f0aaae748272746d6dd2ff9b08678e2d171e94ee2fd8ec552d353bf969ce0"
+            ],
+            "country": [
+              "885036a0da3dff3c3e05bc79bf49382b12bc5098514ed57ce0875aba1aa2c40d"
+            ],
+            "external_id": [
+              "5a846d3265558a79635ec8fa56c39f5c447f5f26692bc27f881c9c9230dbd600"
+            ],
+            "fbp": "fb.1.1700000000000.123",
+            "fbc": "fb.1.1700000000000.ABC123",
+            "client_ip_address": "200.1.2.3",
+            "client_user_agent": "Mozilla/5.0 teste"
+          },
+          "custom_data": {
+            "currency": "BRL",
+            "value": 108,
+            "order_id": "PED-ABC123",
+            "content_type": "product",
+            "content_name": "Festival Noite de Verão 2027",
+            "content_ids": [
+              "nv27-pista-l2-inteira",
+              "nv27-pista-l2-meia"
+            ],
+            "contents": [
+              {
+                "id": "nv27-pista-l2-inteira",
+                "quantity": 1,
+                "item_price": 72
+              },
+              {
+                "id": "nv27-pista-l2-meia",
+                "quantity": 1,
+                "item_price": 36
+              }
+            ],
+            "num_items": 2,
+            "payment_type": "pix",
+            "sector_name": "Pista",
+            "batch_name": "2º lote",
+            "coupon": "VERAO10"
+          }
+        }
+      ]
+    }
+  },
+  "tiktok_events_api": {
+    "url": "https://business-api.tiktok.com/open_api/v1.3/event/track/",
+    "body": {
+      "event_source": "web",
+      "event_source_id": "TT",
+      "data": [
+        {
+          "event": "Purchase",
+          "event_time": 1796245806,
+          "event_id": "purchase_PED-ABC123",
+          "user": {
+            "ip": "200.1.2.3",
+            "user_agent": "Mozilla/5.0 teste",
+            "ttclid": "TT999",
+            "email": "905231986a8c247271f571ca09ae3b15edcd8ec2fd5de9931ac02bda02a22e37",
+            "phone": "b0c98fc70f202b72af2d071112928fd57b27090c639389238e0a38548ba823f5",
+            "external_id": "5a846d3265558a79635ec8fa56c39f5c447f5f26692bc27f881c9c9230dbd600"
+          },
+          "page": {
+            "url": "https://bilheteria.exemplo/obrigado"
+          },
+          "properties": {
+            "currency": "BRL",
+            "value": 108,
+            "order_id": "PED-ABC123",
+            "content_type": "product",
+            "contents": [
+              {
+                "content_id": "nv27-pista-l2-inteira",
+                "content_name": "Festival Noite de Verão 2027 - Pista - Inteira",
+                "price": 72,
+                "quantity": 1
+              },
+              {
+                "content_id": "nv27-pista-l2-meia",
+                "content_name": "Festival Noite de Verão 2027 - Pista - Meia-entrada",
+                "price": 36,
+                "quantity": 1
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "ga4_measurement_protocol": {
+    "url": "https://www.google-analytics.com/mp/collect?measurement_id=G-X&api_secret=SEU_SECRET",
+    "body": {
+      "client_id": "123456789.1700000000",
+      "events": [
+        {
+          "name": "purchase",
+          "params": {
+            "transaction_id": "PED-ABC123",
+            "value": 108,
+            "currency": "BRL",
+            "tax": 0,
+            "shipping": 0,
+            "payment_type": "pix",
+            "coupon": "VERAO10",
+            "items": [
+              {
+                "item_id": "nv27-pista-l2-inteira",
+                "item_name": "Festival Noite de Verão 2027 - Pista - Inteira",
+                "item_brand": "Ingresso Certo Produções",
+                "item_category": "Ingresso",
+                "item_category2": "Pista",
+                "item_category3": "Inteira",
+                "item_variant": "2º lote",
+                "affiliation": "Sua Bilheteria",
+                "price": 72,
+                "quantity": 1
+              },
+              {
+                "item_id": "nv27-pista-l2-meia",
+                "item_name": "Festival Noite de Verão 2027 - Pista - Meia-entrada",
+                "item_brand": "Ingresso Certo Produções",
+                "item_category": "Ingresso",
+                "item_category2": "Pista",
+                "item_category3": "Meia-entrada",
+                "item_variant": "2º lote",
+                "affiliation": "Sua Bilheteria",
+                "price": 36,
+                "quantity": 1
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

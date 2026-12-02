@@ -1,0 +1,73 @@
+{
+  "event_name": "AddPaymentInfo",
+  "ga4_name": "add_payment_info",
+  "event_id": "6411753c-c18d-4fbd-ab36-e92a11739b6a",
+  "event_source_url": "https://bilheteria.exemplo/evento/noite-de-verao-2027?utm_source=meta",
+  "user_agent": "Node.js/22",
+  "fbp": "fb.1.1796245806897.2811004666",
+  "fbc": "fb.1.1796245806897.ABC123",
+  "ttp": "",
+  "ttclid": "TT999",
+  "user_data": {
+    "external_id": "37658be90f89205b0da1ea17f246534f159e055aef8b73ea201ae7fe19dd3d22",
+    "em": "905231986a8c247271f571ca09ae3b15edcd8ec2fd5de9931ac02bda02a22e37",
+    "country": "885036a0da3dff3c3e05bc79bf49382b12bc5098514ed57ce0875aba1aa2c40d",
+    "ph": "d2275220fa2fd64258c44e50ac862e88157531e6bb23f3ea13817267686771bb",
+    "fn": "94aec9fbed989ece189a7e172c9cf41669050495152bc4c1dbf2a38d7fd85627",
+    "ln": "6b75e879afd2b7c9580f4635eac10da4b26eb2111534c7d7c0d643f9dd64f03a",
+    "zp": "027f0aaae748272746d6dd2ff9b08678e2d171e94ee2fd8ec552d353bf969ce0",
+    "ct": "3fc9b36d48613cd3e9a597bb72ab2330f3fd178a44e5e0850b51f573515a2297",
+    "st": "32c220482c68413fbf8290e3b1e49b0a85901cfcd62ab0738760568a2a6e8a57",
+    "ph_e164": "b0c98fc70f202b72af2d071112928fd57b27090c639389238e0a38548ba823f5"
+  },
+  "custom_data": {
+    "currency": "BRL",
+    "value": 108,
+    "content_type": "product",
+    "content_ids": [
+      "nv27-pista-l2-inteira",
+      "nv27-pista-l2-meia"
+    ],
+    "contents": [
+      {
+        "id": "nv27-pista-l2-inteira",
+        "quantity": 1,
+        "item_price": 72
+      },
+      {
+        "id": "nv27-pista-l2-meia",
+        "quantity": 1,
+        "item_price": 36
+      }
+    ],
+    "num_items": 2,
+    "content_name": "Festival Noite de Verão 2027",
+    "payment_type": "pix",
+    "coupon": "VERAO10",
+    "event_code": "SHOW_2027_001",
+    "event_city": "Brasília",
+    "event_date": "2027-02-20",
+    "event_genre": "Festival",
+    "producer_id": "PROD_001"
+  },
+  "tiktok_event": "AddPaymentInfo",
+  "tiktok_properties": {
+    "currency": "BRL",
+    "value": 108,
+    "content_type": "product",
+    "contents": [
+      {
+        "content_id": "nv27-pista-l2-inteira",
+        "content_name": "Festival Noite de Verão 2027 - Pista - Inteira",
+        "price": 72,
+        "quantity": 1
+      },
+      {
+        "content_id": "nv27-pista-l2-meia",
+        "content_name": "Festival Noite de Verão 2027 - Pista - Meia-entrada",
+        "price": 36,
+        "quantity": 1
+      }
+    ]
+  }
+}
