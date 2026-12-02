@@ -36,30 +36,29 @@ gtag('set','ads_data_redaction',true);
       pelo back-end; aqui é o mesmo cadastro que a API devolve.
    ========================================================================= */
 window.SSR_EVENTS = {
-  "noite-de-verao-2027":{event_id:"noite-de-verao-2027",event_name:"Festival Noite de Verão 2027",event_date:"2027-02-20",event_time:"18:00",venue:"Arena Lago Sul",city:"Brasília",state:"DF",country:"BR",organizer:"Ingresso Certo Produções",category:"Festival"},
-  "samba-do-cerrado":{event_id:"samba-do-cerrado",event_name:"Samba do Cerrado",event_date:"2027-03-14",event_time:"16:00",venue:"Clube do Choro",city:"Brasília",state:"DF",country:"BR",organizer:"Ingresso Certo Produções",category:"Show"},
-  "rock-na-praca":{event_id:"rock-na-praca",event_name:"Rock na Praça",event_date:"2027-04-10",event_time:"20:00",venue:"Praça Cívica",city:"Goiânia",state:"GO",country:"BR",organizer:"Ingresso Certo Produções",category:"Show"}
+  "noite-de-verao-2027":{event_code:"SHOW_2027_001",event_name:"Festival Noite de Verão 2027",artist_name:"Line-up Noite de Verão",producer_id:"PROD_001",producer_name:"Ingresso Certo Produções",event_city:"Brasília",event_state:"DF",event_date:"2027-02-20",event_genre:"Festival",venue_name:"Arena Lago Sul"},
+  "samba-do-cerrado":{event_code:"SHOW_2027_002",event_name:"Samba do Cerrado",artist_name:"Roda do Cerrado",producer_id:"PROD_001",producer_name:"Ingresso Certo Produções",event_city:"Brasília",event_state:"DF",event_date:"2027-03-14",event_genre:"Samba",venue_name:"Clube do Choro"},
+  "rock-na-praca":{event_code:"SHOW_2027_003",event_name:"Rock na Praça",artist_name:"Bandas locais",producer_id:"PROD_001",producer_name:"Ingresso Certo Produções",event_city:"Goiânia",event_state:"GO",event_date:"2027-04-10",event_genre:"Rock",venue_name:"Praça Cívica"}
 };
 window.newId = function(){ return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : "id-"+Date.now()+"-"+Math.random().toString(16).slice(2); };
-window.pageContext = function(type, ev){
-  return {event:"page_context", event_id:newId(), page:{page_type:type, page_path:location.pathname+location.hash, page_title:document.title, language:"pt-BR", currency:CFG.CURRENCY},
-    site:{site_name:CFG.SITE, environment:"teste", platform:"web"}, event_info: ev || null};
+window.PAGE_TYPES = {home:"home", event:"event_detail", identificacao:"checkout", pagamento:"checkout", pix:"checkout", confirmado:"thank_you"};
+window.pageContext = function(type, slug){ // A3.2: push de contexto (sem "event"), antes do GTM e a cada troca de tela
+  var ctx = {page_type:type, site_language:"pt-BR", environment:"staging", currency:CFG.CURRENCY,
+    user:{logged_in:false, external_id_hash:(function(){try{return JSON.parse(localStorage.getItem("anon_id_hash"))}catch(e){return null}})(), customer_type:"new"}};
+  if (slug && SSR_EVENTS[slug]) ctx.event_context = SSR_EVENTS[slug];
+  return ctx;
 };
-(function(){ var h=(location.hash||"").slice(1)||"home"; var ev=SSR_EVENTS[h];
-  var type = ev ? "event" : ({home:"home",identificacao:"checkout",pagamento:"payment",pix:"pix",confirmado:"purchase"}[h]||"home");
-  dataLayer.push(pageContext(type, ev || (function(){try{var s=JSON.parse(sessionStorage.getItem("ev_ctx"));return s}catch(e){return null}})()));
+(function(){ var h=(location.hash||"").slice(1)||"home"; var slug = SSR_EVENTS[h] ? h : (function(){try{return JSON.parse(sessionStorage.getItem("ev_slug"))}catch(e){return null}})();
+  var type = SSR_EVENTS[h] ? "event_detail" : (PAGE_TYPES[h]||"home");
+  dataLayer.push(pageContext(type, type==="home"?null:slug));
 })();
 
 /* =========================================================================
    4) TAGS: GTM + Google tag (GA4/Ads, com vinculador de conversões nativo)
    ========================================================================= */
 if (CFG.GTM_ID) (function(w,d,s,l,i){w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer',CFG.GTM_ID);
-if (CFG.GA4_ID || CFG.ADS_ID) {
-  (function(){var j=document.createElement('script');j.async=true;j.src='https://www.googletagmanager.com/gtag/js?id='+(CFG.GA4_ID||CFG.ADS_ID);document.head.appendChild(j);})();
-  gtag('js', new Date());
-  if (CFG.GA4_ID) gtag('config', CFG.GA4_ID, {send_page_view:false});
-  if (CFG.ADS_ID) gtag('config', CFG.ADS_ID, {allow_enhanced_conversions:true}); // gtag grava gclid em _gcl_aw (Conversion Linker)
-}
+// GA4, Google Ads e o Vinculador de conversões rodam DENTRO do GTM, lendo os eventos do dataLayer
+// (nada de gtag('event') aqui: isso duplicaria cada evento no dataLayer).
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -159,6 +158,7 @@ const S = { consent: store.get("consent"), catalog:[], ev:null, sector:null, bat
 if(S.buyer && (S.buyer.first || S.buyer.zip)){ const o=S.buyer; S.buyer={first_name:o.first_name||o.first, last_name:o.last_name||o.last, email:o.email, phone:o.phone, postal_code:o.postal_code||o.zip}; ss.set("buyer",S.buyer); } // migra cadastro da versão antiga
 try{ localStorage.removeItem("buyer"); }catch(e){} // dado pessoal não fica no localStorage
 let anonId = store.get("anon_id"); if(!anonId){anonId=uuid(); store.set("anon_id",anonId);}
+if(!store.get("anon_id_hash")) sha256(anonId).then(x=>store.set("anon_id_hash",x));
 
 /* =========================================================================
    ATRIBUIÇÃO: UTMs + click IDs (primeiro e último toque), cookies das plataformas
@@ -229,12 +229,12 @@ const prune = o => JSON.parse(JSON.stringify(o)); // remove campos sem valor (un
    CAMADA DE EVENTOS — 1 evento → dataLayer + GA4 + Meta + TikTok (+ servidor), mesmo event_id
    ========================================================================= */
 const MAP = { // nome GA4 → [Meta, tipo Meta, TikTok]
-  page_view:["PageView","std",null], view_item_list:[null,null,null], view_item:["ViewContent","std","ViewContent"],
+  page_view:["PageView","std",null], view_item_list:["ViewContent","std","ViewContent"], view_item:["ViewContent","std","ViewContent"],
   select_sector:["SelectSector","custom","SelectSector"], select_ticket_batch:["SelectTicketBatch","custom","SelectTicketBatch"],
   add_to_cart:["AddToCart","std","AddToCart"], remove_from_cart:["RemoveFromCart","custom",null], begin_checkout:["InitiateCheckout","std","InitiateCheckout"],
-  add_payment_info:["AddPaymentInfo","std","AddPaymentInfo"], pix_generated:["PixGenerated","custom","PlaceAnOrder"], purchase:["Purchase","std","CompletePayment"]
+  add_payment_info:["AddPaymentInfo","std","AddPaymentInfo"], pix_generated:["PixGenerated","custom","PlaceAnOrder"], purchase:["Purchase","std","Purchase"]
 };
-const evInfo = () => S.ev ? {event_id:S.ev.event_id,event_name:S.ev.event_name,event_date:S.ev.event_date,event_time:S.ev.event_time,venue:S.ev.venue,city:S.ev.city,state:S.ev.state,country:S.ev.country,organizer:S.ev.organizer,category:S.ev.category} : null;
+const evInfo = () => S.ev && SSR_EVENTS[S.ev.event_id] ? {...SSR_EVENTS[S.ev.event_id]} : null;
 function gaItem(t, q){ // t = ingresso do catálogo (valores do back-end)
   return {item_id:t.item_id, item_name:`${S.ev.event_name} - ${t.sector_name} - ${t.ticket_type}`, item_brand:S.ev.organizer, item_category:"Ingresso",
     item_category2:t.sector_name, item_category3:t.ticket_type, item_variant:t.batch_name, affiliation:CFG.SITE, price:Number(t.price), quantity:parseInt(q,10)};
@@ -251,15 +251,15 @@ function emit(name, ecommerce, opts={}){
   const row = {t:new Date().toLocaleTimeString("pt-BR"), name, map:[mName,tName].filter(Boolean).join(" · "), event_id, browser:[], server:"—", serverCls:"off", detail:null};
   S.log.unshift(row);
   // dataLayer (GTM) — formatos: números, BRL, quantity inteiro, IDs string
-  const dl = {event:name, event_id, event_info:evInfo(), user:{external_id:anonId, logged_in:false}};
+  const dl = {event:name, event_id}; const ctx=evInfo(); if(ctx) dl.event_context = {...ctx, ...(opts.context||{})};
   if(ecommerce){ dataLayer.push({ecommerce:null}); dl.ecommerce = prune(ecommerce); ecommerce = dl.ecommerce; }
-  const ud = googleUserData(); if(ud && name==="purchase"){ dl.user_data = ud; if(CFG.GA4_ID||CFG.ADS_ID) gtag('set','user_data',ud); }
+  const ud = googleUserData(); if(ud && name==="purchase") dl.user_data = ud;
   if(opts.extra) Object.assign(dl, opts.extra);
   dataLayer.push(prune(dl)); row.browser.push("dataLayer");
   if(S.consent!=="granted"){ row.browser.push("sem consentimento: plataformas bloqueadas"); renderDbg(); return event_id; }
   // GA4 + Google Ads
-  if(CFG.GA4_ID){ gtag('event', name, {send_to:CFG.GA4_ID, event_id, ...(ecommerce||{}), ...(name==="page_view"?{page_location:location.href,page_title:document.title}:{})}); row.browser.push("GA4"); }
-  if(CFG.ADS_ID && CFG.ADS_PURCHASE_LABEL && name==="purchase"){ gtag('event','conversion',{send_to:CFG.ADS_ID+"/"+CFG.ADS_PURCHASE_LABEL, value:ecommerce.value, currency:ecommerce.currency, transaction_id:ecommerce.transaction_id}); row.browser.push("Google Ads"); }
+  if(CFG.GA4_ID) row.browser.push("GA4 (via GTM)");
+  if(CFG.ADS_ID && name==="purchase") row.browser.push("Google Ads (via GTM)");
   // Meta
   if(window.fbq && mName){ const d=metaData(ecommerce); mType==="std" ? fbq('track',mName,d,{eventID:event_id}) : fbq('trackCustom',mName,d,{eventID:event_id}); row.browser.push("Meta"); }
   // TikTok
@@ -276,7 +276,7 @@ function emit(name, ecommerce, opts={}){
   if(opts.server){ row.server=opts.server.text; row.serverCls=opts.server.cls; row.detail=opts.server.detail; }
   renderDbg(); return event_id;
 }
-function pageView(type){ dataLayer.push(pageContext(type, evInfo())); emit("page_view", null, {extra:{page_type:type}}); }
+function pageView(type){ dataLayer.push(pageContext(type, type==="home"?null:(S.ev&&S.ev.event_id))); emit("page_view", null, {extra:{page_type:type}}); }
 
 /* =========================================================================
    CONSENTIMENTO
@@ -314,7 +314,7 @@ const V = {
     pageView("home");
     emit("view_item_list", {item_list_id:"home", item_list_name:"Próximos eventos", items:S.catalog.map((e,i)=>{const t=tickets(e).sort((a,b)=>a.price-b.price)[0]; return {item_id:t.item_id,item_name:e.event_name,item_brand:e.organizer,item_category:"Ingresso",item_variant:t.batch_name,price:Number(t.price),quantity:1,index:i,item_list_id:"home"};})});
   },
-  event(ev){ S.ev=ev; ss.set("ev_ctx", evInfo()); steps(1);
+  event(ev){ S.ev=ev; ss.set("ev_ctx", evInfo()); ss.set("ev_slug", ev.event_id); steps(1);
     if(!S.sector) S.sector = null;
     const sec = ev.sectors.find(s=>s.sector_id===S.sector), bat = sec && sec.batches.find(b=>b.batch_id===S.batch);
     $("#app").innerHTML = `<div class="ev"><div>${poster(ev)}<h1 style="margin-top:20px">${esc(ev.event_name)}</h1><div class="meta">${esc(fmtDate(ev.event_date,ev.event_time))} · ${esc(ev.venue)} · ${esc(ev.city)}, ${esc(ev.state)}</div><p>Line-up fictício, portões às 17h, classificação 18 anos. Meia-entrada mediante documento na entrada. Taxa de serviço de 10% no checkout.</p></div>
@@ -324,10 +324,10 @@ const V = {
       <div class="total"><span>Subtotal</span><strong>${brl(subtotal())}</strong></div><div class="pad"><button class="btn" id="go" style="width:100%" ${subtotal()?"":"disabled"}>Continuar</button></div></div></div>`;
     $("#sectors").onclick = e => { const id=e.target.dataset.s; if(!id) return; const s=ev.sectors.find(x=>x.sector_id===id); S.sector=id; S.batch=null;
       const its=s.batches.flatMap(b=>b.tickets.map(t=>gaItem(findT(t.item_id),1)));
-      emit("select_sector",{currency:CFG.CURRENCY, value:Math.min(...its.map(i=>i.price)), items:its, sector_id:s.sector_id, sector_name:s.sector_name}); V.event(ev); };
+      emit("select_sector",{currency:CFG.CURRENCY, value:r2(its.reduce((s,i)=>s+i.price*i.quantity,0)), items:its, sector_id:s.sector_id, sector_name:s.sector_name}); V.event(ev); };
     const bb=$("#batches"); if(bb) bb.onclick = e => { const id=e.target.dataset.b; if(!id) return; const b=sec.batches.find(x=>x.batch_id===id); S.batch=id;
       const its=b.tickets.map(t=>gaItem(findT(t.item_id),1));
-      emit("select_ticket_batch",{currency:CFG.CURRENCY, value:Math.min(...its.map(i=>i.price)), items:its, sector_id:sec.sector_id, sector_name:sec.sector_name, batch_id:b.batch_id, batch_name:b.batch_name}); V.event(ev); };
+      emit("select_ticket_batch",{currency:CFG.CURRENCY, value:r2(its.reduce((s,i)=>s+i.price*i.quantity,0)), items:its, sector_id:sec.sector_id, sector_name:sec.sector_name, batch_id:b.batch_id, batch_name:b.batch_name}); V.event(ev); };
     const tk=$("#tk"); if(tk) tk.onclick = e => { const p=e.target.dataset.p, m=e.target.dataset.m, id=p||m; if(!id) return; const T=findT(id), cur=S.cart[id]||0;
       if(m && !cur) return; S.cart[id]=Math.max(0,Math.min(8,cur+(p?1:-1))); saveCart();
       const it=gaItem(T,1); emit(p?"add_to_cart":"remove_from_cart",{currency:CFG.CURRENCY, value:it.price, items:[it]}); V.event(ev); };
@@ -353,10 +353,10 @@ const V = {
     $("#gen").onclick = async () => { $("#gen").disabled=true; $("#msg").textContent="Gerando PIX…";
       try{ const o = await api("/order?action=create",{event_slug:S.ev.event_id, items:cartItems().map(i=>({item_id:i.item_id,quantity:i.quantity})), payment_type:"pix", buyer:{...S.buyer, city:S.ev.city, state:S.ev.state, country:"BR"}, attribution:attribution()});
         if(o.error) throw new Error(o.error); S.order=o; ss.set("order",o);
-        emit("pix_generated",{transaction_id:o.order_id, currency:o.currency, value:o.value, payment_type:"pix", items:o.items.map(clean)}, {extra:{order_status:o.status, pix_expires_at:o.pix_expires_at}});
+        emit("pix_generated",{transaction_id:o.order_id, currency:o.currency, value:o.subtotal, payment_type:"pix", items:o.items.map(clean)}, {context:{payment_status:o.status, fee:o.fee}, extra:{pix_expires_at:o.pix_expires_at}});
         go("pix");
       }catch(err){ $("#msg").textContent="Erro ao gerar PIX: "+err.message; $("#gen").disabled=false; } };
-    pageView("payment"); },
+    pageView("checkout"); },
   pix(){ const o=S.order; if(!o) return go("home"); steps(4);
     $("#app").innerHTML = `<h2>Pague com PIX</h2><p class="meta">Pedido <strong>${esc(o.order_id)}</strong> · ${brl(o.value)} · status: <strong id="st">${esc(o.status)}</strong></p>
       <div class="card pad pix"><svg class="qr" viewBox="0 0 29 29" aria-label="QR code fictício">${qr(o.order_id)}</svg>
@@ -365,7 +365,7 @@ const V = {
       <p class="note" style="margin-top:12px">Gerar o PIX não é compra (evento <code>pix_generated</code>). O botão faz o papel do gateway: o servidor marca o pedido como aprovado e envia o Purchase pela API de Conversões. Esta tela consulta o status e só então abre a página de obrigado.</p></div></div>`;
     $("#copy").onclick=()=>navigator.clipboard&&navigator.clipboard.writeText(o.pix_code||"").catch(()=>{});
     $("#pay").onclick = async () => { $("#pay").disabled=true; const r = await api("/order?action=webhook",{order_id:o.order_id}); S.webhook=r; ss.set("webhook",r); poll(); };
-    pageView("pix"); poll(true);
+    pageView("checkout"); poll(true);
   },
   async confirmado(){ const o0=S.order; if(!o0) return go("home"); steps(5);
     $("#app").innerHTML = `<p class="meta">Confirmando pagamento…</p>`;
@@ -378,11 +378,11 @@ const V = {
       <p class="note" style="margin-top:16px">event_id do Purchase: <code>${esc(o.purchase_event_id)}</code> — o mesmo no navegador e no servidor.</p>
       <button class="btn" id="again" style="margin-top:12px">Fazer outra compra de teste</button>`;
     $("#again").onclick=()=>{ S.order=null; S.cart={}; S.sector=null; S.batch=null; ss.set("order",null); saveCart(); go("home"); };
-    pageView("purchase");
+    pageView("thank_you");
     if(!fired){ await computeHash(); store.set("purchase_sent_"+o.order_id, true);
       const sr=(ss.get("webhook")||{}).server_results||{}; const meta=sr.meta||{};
-      emit("purchase",{transaction_id:o.order_id, affiliation:CFG.SITE, value:o.value, tax:0, shipping:0, currency:o.currency, coupon:o.coupon||undefined, payment_type:o.payment_type, items:o.items.map(clean)},
-        {event_id:o.purchase_event_id, extra:{order_status:o.status, paid_at:o.paid_at, service_fee:o.fee, subtotal:o.subtotal},
+      emit("purchase",{transaction_id:o.order_id, affiliation:CFG.SITE, value:o.subtotal, tax:0, shipping:0, currency:o.currency, coupon:o.coupon||null, payment_type:o.payment_type, items:o.items.map(clean)},
+        {event_id:o.purchase_event_id, context:{payment_status:o.status, fee:o.fee}, extra:{paid_at:o.paid_at},
          server:{text: meta.events_received? "Meta CAPI ✓ via webhook · TikTok: "+((sr.tiktok&&sr.tiktok.skipped)?"desligado":"enviado")+" · GA4 MP: "+((sr.ga4&&sr.ga4.skipped)?"desligado":"enviado") : "webhook: "+JSON.stringify(meta.error||meta).slice(0,120), cls: meta.events_received?"ok":"bad", detail:sr}});
     }
   }
@@ -404,11 +404,11 @@ function qr(seed){ let h=0; for(const c of seed) h=(h*31+c.charCodeAt(0))>>>0; l
 let lastEvent=null;
 function route(){ const h=location.hash.slice(1)||"home"; const ev=S.catalog.find(e=>e.event_id===h);
   if(ev){ if(lastEvent!==ev.event_id){ if(S.ev&&S.ev.event_id!==ev.event_id){S.cart={};saveCart();} S.sector=null; S.batch=null; lastEvent=ev.event_id;
-      S.ev=ev; ss.set("ev_ctx",evInfo()); pageView("event");
-      const its=tickets(ev).map(t=>gaItem(t,1)); emit("view_item",{currency:CFG.CURRENCY, value:Math.min(...its.map(i=>i.price)), items:its}); }
+      S.ev=ev; ss.set("ev_ctx",evInfo()); ss.set("ev_slug", ev.event_id); pageView("event_detail");
+      const t0=tickets(ev).sort((a,b)=>a.price-b.price)[0]; const it0=gaItem(t0,1); emit("view_item",{currency:CFG.CURRENCY, value:it0.price, items:[it0]}); }
     V.event(ev); }
   else { lastEvent=null; if(!S.ev && S.order) S.ev=S.catalog.find(e=>e.event_id===S.order.event_slug)||null;
-    if(!S.ev){ const c=ss.get("ev_ctx"); if(c) S.ev=S.catalog.find(e=>e.event_id===c.event_id)||null; }
+    if(!S.ev){ const c=ss.get("ev_slug"); if(c) S.ev=S.catalog.find(e=>e.event_id===c)||null; }
     (V[h]||V.home)(); }
   window.scrollTo(0,0); }
 addEventListener("hashchange", route);
