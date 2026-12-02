@@ -4,258 +4,419 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ingresso Certo — modelo de rastreamento</title>
-<meta name="description" content="Site modelo de venda de ingressos com rastreamento completo navegador + servidor.">
+<meta name="description" content="Site modelo de venda de ingressos com rastreamento completo: Meta, Google (GA4 + Ads), TikTok, navegador + servidor.">
 <script>
-/* ================= CONFIGURAÇÃO ================= */
+/* =========================================================================
+   1) CONFIGURAÇÃO — preencha os IDs; vazio = plataforma desligada
+   ========================================================================= */
 window.CFG = {
-  GTM_ID: "GTM-WP8HRPNS",           // container "modelo-ingressos" (conta Modelo Ingressos)
-  PIXEL_ID: "2357914481630258",     // Pixel/Dataset "nexa leads"
-  CAPI_URL: "https://drjhzjsrgtpfrxwlmgrc.supabase.co/functions/v1/capi", // Edge Function (token fica lá)
-  CURRENCY: "BRL"
+  GTM_ID: "GTM-WP8HRPNS",
+  META_PIXEL_ID: "2357914481630258",
+  GA4_ID: "",               // ex.: "G-XXXXXXXXXX"
+  ADS_ID: "",               // ex.: "AW-1234567890"
+  ADS_PURCHASE_LABEL: "",   // ex.: "AbC-D_efG-h12_34-567"
+  TIKTOK_PIXEL_ID: "",      // ex.: "CXXXXXXXXXXXXXXXXXXX"
+  API: "https://drjhzjsrgtpfrxwlmgrc.supabase.co/functions/v1",
+  CURRENCY: "BRL",
+  SITE: "Ingresso Certo"
 };
+
+/* =========================================================================
+   2) CONSENTIMENTO (Consent Mode v2) — padrão negado, antes de qualquer tag
+   ========================================================================= */
 window.dataLayer = window.dataLayer || [];
-/* Consentimento padrão: negado até o visitante aceitar (LGPD / Consent Mode v2) */
 function gtag(){dataLayer.push(arguments);}
-gtag('consent','default',{ad_storage:'denied',analytics_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',wait_for_update:500});
-if (CFG.GTM_ID) {
-  (function(w,d,s,l,i){w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer',CFG.GTM_ID);
+gtag('consent','default',{ad_storage:'denied',analytics_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',functionality_storage:'granted',security_storage:'granted',wait_for_update:500});
+gtag('set','url_passthrough',true);
+gtag('set','ads_data_redaction',true);
+(function(){ try{ if(localStorage.getItem('consent')==='"granted"') gtag('consent','update',{ad_storage:'granted',analytics_storage:'granted',ad_user_data:'granted',ad_personalization:'granted'}); }catch(e){} })();
+
+/* =========================================================================
+   3) CONTEXTO DA PÁGINA (A3.2) — antes do GTM. Num site real vem renderizado
+      pelo back-end; aqui é o mesmo cadastro que a API devolve.
+   ========================================================================= */
+window.SSR_EVENTS = {
+  "noite-de-verao-2027":{event_id:"noite-de-verao-2027",event_name:"Festival Noite de Verão 2027",event_date:"2027-02-20",event_time:"18:00",venue:"Arena Lago Sul",city:"Brasília",state:"DF",country:"BR",organizer:"Ingresso Certo Produções",category:"Festival"},
+  "samba-do-cerrado":{event_id:"samba-do-cerrado",event_name:"Samba do Cerrado",event_date:"2027-03-14",event_time:"16:00",venue:"Clube do Choro",city:"Brasília",state:"DF",country:"BR",organizer:"Ingresso Certo Produções",category:"Show"},
+  "rock-na-praca":{event_id:"rock-na-praca",event_name:"Rock na Praça",event_date:"2027-04-10",event_time:"20:00",venue:"Praça Cívica",city:"Goiânia",state:"GO",country:"BR",organizer:"Ingresso Certo Produções",category:"Show"}
+};
+window.pageContext = function(type, ev){
+  return {event:"page_context", page:{page_type:type, page_path:location.pathname+location.hash, page_title:document.title, language:"pt-BR", currency:CFG.CURRENCY},
+    site:{site_name:CFG.SITE, environment:"teste", platform:"web"}, event_info: ev || null};
+};
+(function(){ var h=(location.hash||"").slice(1)||"home"; var ev=SSR_EVENTS[h];
+  var type = ev ? "event" : ({home:"home",identificacao:"checkout",pagamento:"payment",pix:"pix",confirmado:"purchase"}[h]||"home");
+  dataLayer.push(pageContext(type, ev || (function(){try{var s=JSON.parse(sessionStorage.getItem("ev_ctx"));return s}catch(e){return null}})()));
+})();
+
+/* =========================================================================
+   4) TAGS: GTM + Google tag (GA4/Ads, com vinculador de conversões nativo)
+   ========================================================================= */
+if (CFG.GTM_ID) (function(w,d,s,l,i){w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer',CFG.GTM_ID);
+if (CFG.GA4_ID || CFG.ADS_ID) {
+  (function(){var j=document.createElement('script');j.async=true;j.src='https://www.googletagmanager.com/gtag/js?id='+(CFG.GA4_ID||CFG.ADS_ID);document.head.appendChild(j);})();
+  gtag('js', new Date());
+  if (CFG.GA4_ID) gtag('config', CFG.GA4_ID, {send_page_view:false});
+  if (CFG.ADS_ID) gtag('config', CFG.ADS_ID, {allow_enhanced_conversions:true}); // gtag grava gclid em _gcl_aw (Conversion Linker)
 }
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: ingresso de show, direto e confiável. IDEA: o ingresso destacável.
-   PICTURE: cartaz do evento em blocos de cor. COLOUR: noite #12101f, amarelo #ffd23f, coral #ff5a5f.
-   TYPE: Archivo + Inter. LAYOUT: uma coluna calma no checkout, cartaz grande no evento. */
+   PICTURE: cartaz em blocos de cor. COLOUR: noite #12101f, amarelo #ffd23f, coral #ff5a5f.
+   TYPE: Archivo + Inter. LAYOUT: cartaz grande no evento, coluna calma no checkout. */
 :root{color-scheme:light dark;--bg:light-dark(#f6f4ee,#12101f);--card:light-dark(#fff,#1c1930);--ink:light-dark(#14121f,#f3f1ea);--mut:light-dark(#5d5a6b,#a9a5bb);--line:light-dark(#e3dfd3,#2e2a45);--y:#ffd23f;--c:#ff5a5f;--n:#12101f;--ok:#1f9d6b}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:64px}
 h1,h2,h3{font-family:Archivo,sans-serif;line-height:1.05;margin:0 0 .4em;text-wrap:balance}
 h1{font-size:clamp(32px,5vw,52px);font-weight:800}h2{font-size:28px}h3{font-size:18px}
 a{color:inherit}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(5vw,16px);background:var(--n);color:#fff}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(5vw,16px);background:var(--n);color:#fff;flex-wrap:wrap}
 .logo{font:800 20px Archivo;letter-spacing:-.02em;text-decoration:none}.logo b{color:var(--y)}
 .steps{display:flex;gap:6px;flex-wrap:wrap;font-size:13px;color:#cfcbe0}.steps span.on{color:var(--y);font-weight:600}
 main{max-width:1180px;margin:0 auto;padding:clamp(20px,4vw,48px) max(5vw,16px)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.card .pad{padding:16px}
+.pad{padding:16px}
 .poster{aspect-ratio:16/9;display:block;width:100%}
 .meta{color:var(--mut);font-size:14px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:10px;border:0;background:var(--c);color:#fff;font:600 16px Inter;cursor:pointer;text-decoration:none}
 .btn:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
-.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
-.btn.ok{background:var(--ok)}.btn[disabled]{opacity:.45;cursor:not-allowed}
-.ev{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:start}
-@media(max-width:820px){.ev{grid-template-columns:1fr}}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}.btn.ok{background:var(--ok)}.btn[disabled]{opacity:.45;cursor:not-allowed}
+.ev{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:start}@media(max-width:820px){.ev{grid-template-columns:1fr}}
+.chips{display:flex;gap:8px;flex-wrap:wrap;padding:16px;border-bottom:1px solid var(--line)}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 15px Inter;cursor:pointer}
+.chip.on{background:var(--n);color:var(--y);border-color:var(--n)}
+.lbl{font-size:12px;color:var(--mut);padding:12px 16px 0}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border-top:1px solid var(--line)}
-.row:first-child{border-top:0}
 .qty{display:flex;align-items:center;gap:10px}.qty button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
 .price{white-space:nowrap;font-weight:600}
-.total{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px;background:var(--n);color:#fff}
-.total strong{font:800 24px Archivo;white-space:nowrap}
+.total{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px;background:var(--n);color:#fff}.total strong{font:800 24px Archivo;white-space:nowrap}
 form{display:grid;gap:14px;max-width:560px}
 label{display:grid;gap:6px;font-size:14px;font-weight:500}
 input{font:16px Inter;min-height:48px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}@media(max-width:520px){.two{grid-template-columns:1fr}}
+.pay{display:grid;gap:12px;max-width:560px}.pay label{display:flex;align-items:center;gap:12px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer;font-size:16px}
+.pay input{min-height:auto;width:20px;height:20px}
 .pix{display:grid;grid-template-columns:220px minmax(0,1fr);gap:24px;align-items:center}@media(max-width:600px){.pix{grid-template-columns:1fr}}
 .qr{width:220px;height:220px;background:#fff;border-radius:12px;padding:10px}
-code{overflow-wrap:anywhere;font-size:13px}
-.note{font-size:13px;color:var(--mut)}
+code{overflow-wrap:anywhere;font-size:13px}.note{font-size:13px;color:var(--mut)}
 .ticket{display:grid;grid-template-columns:minmax(0,1fr) 120px;border-radius:14px;overflow:hidden;background:var(--y);color:var(--n);max-width:620px}
 .ticket .l{padding:20px}.ticket .r{border-left:2px dashed var(--n);display:grid;place-items:center;font:800 14px Archivo;writing-mode:vertical-rl}
-/* Consentimento */
+.sum td{padding:4px 0}.sum td:last-child{text-align:right;white-space:nowrap}
 #consent{position:fixed;left:16px;right:16px;bottom:72px;max-width:560px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 10px 30px #0004;z-index:20}
 #consent .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
-/* Painel de depuração */
 #dbg{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#0b0a14;color:#e9e6f5;font-size:13px}
 #dbg>button{width:100%;min-height:48px;background:#0b0a14;color:var(--y);border:0;border-top:2px solid var(--y);font:600 14px Inter;cursor:pointer}
-#dbgBody{display:none;max-height:55vh;overflow:auto;padding:12px max(3vw,12px)}
-#dbg.open #dbgBody{display:block}
+#dbgBody{display:none;max-height:55vh;overflow:auto;padding:12px max(3vw,12px)}#dbg.open #dbgBody{display:block}
 #dbg table{width:100%;border-collapse:collapse}#dbg td,#dbg th{padding:6px 8px;border-bottom:1px solid #2a2740;text-align:left;vertical-align:top}
-.ok{color:#4ade80}.bad{color:#ff7a7a}.wait{color:#ffd23f}
+.ok{color:#4ade80}.bad{color:#ff7a7a}.wait{color:#ffd23f}.off{color:#7d7894}
 #dbg pre{white-space:pre-wrap;background:#16142a;padding:8px;border-radius:8px;margin:4px 0;max-height:220px;overflow:auto}
 .ids{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:10px}
-@media(prefers-reduced-motion:no-preference){.card{transition:transform .15s}.card:hover{transform:translateY(-2px)}}
+@media(prefers-reduced-motion:no-preference){.card{transition:transform .15s}a.card:hover{transform:translateY(-2px)}}
 </style>
 </head>
 <body>
-<header>
-  <a class="logo" href="#home">Ingresso<b>Certo</b></a>
-  <nav class="steps" id="steps"></nav>
-</header>
-<main id="app"></main>
+<header><a class="logo" href="#home">Ingresso<b>Certo</b></a><nav class="steps" id="steps"></nav></header>
+<main id="app"><p class="meta">Carregando eventos…</p></main>
 
 <div id="consent" hidden>
   <strong>Cookies e privacidade</strong>
-  <p class="note" style="margin:.4em 0 0">Usamos cookies de medição e anúncios (Meta, Google) para entender a navegação e mostrar ofertas. Você pode recusar.</p>
+  <p class="note" style="margin:.4em 0 0">Usamos cookies de medição e anúncios (Meta, Google, TikTok) para entender a navegação e mostrar ofertas. Você pode recusar.</p>
   <div class="acts"><button class="btn" id="cAccept">Aceitar</button><button class="btn alt" id="cDeny">Recusar</button></div>
 </div>
 
-<div id="dbg"><button id="dbgToggle">Painel de rastreamento (0 eventos) ▲</button>
-  <div id="dbgBody">
-    <div class="ids" id="dbgIds"></div>
-    <table><thead><tr><th>Hora</th><th>Evento</th><th>event_id</th><th>Navegador</th><th>Servidor (CAPI)</th></tr></thead><tbody id="dbgRows"></tbody></table>
-    <p class="note" style="color:#a9a5bb">Confira em Gerenciador de Eventos → Testar eventos: cada evento deve aparecer como Navegador + Servidor, "Desduplicado".</p>
+<div id="dbg"><button id="dbgToggle">Painel de rastreamento ▲</button>
+  <div id="dbgBody"><div class="ids" id="dbgIds"></div>
+    <table><thead><tr><th>Hora</th><th>Evento (dataLayer → Meta · TikTok)</th><th>event_id</th><th>Navegador</th><th>Servidor</th></tr></thead><tbody id="dbgRows"></tbody></table>
+    <p class="note" style="color:#a9a5bb">Meta: Gerenciador de Eventos → Testar eventos (código TEST85005). Cada evento deve aparecer como Navegador + Servidor, desduplicado.</p>
   </div>
 </div>
 
 <script>
 {
-/* ================= DADOS DO EVENTO FICTÍCIO ================= */
-const EVENTS = [
-  {id:"noite-de-verao-2027", name:"Festival Noite de Verão 2027", date:"Sáb, 20 de fevereiro de 2027 · 18h", place:"Arena Lago Sul · Brasília, DF", city:"brasilia", st:"df",
-   colors:["#ff5a5f","#ffd23f","#12101f"],
-   sectors:[{id:"nv27-pista",name:"Pista · 2º lote",price:80},{id:"nv27-pista-meia",name:"Pista · meia-entrada",price:40},{id:"nv27-camarote",name:"Camarote open bar",price:180}]},
-  {id:"samba-do-cerrado",name:"Samba do Cerrado",date:"Dom, 14 de março de 2027 · 16h",place:"Clube do Choro · Brasília, DF",city:"brasilia",st:"df",colors:["#1f9d6b","#ffd23f","#12101f"],sectors:[{id:"sc-geral",name:"Geral",price:50}]},
-  {id:"rock-na-praca",name:"Rock na Praça",date:"Sáb, 10 de abril de 2027 · 20h",place:"Praça Cívica · Goiânia, GO",city:"goiania",st:"go",colors:["#5b5bd6","#ff5a5f","#12101f"],sectors:[{id:"rp-geral",name:"Geral",price:60}]}
-];
+/* =========================================================================
+   UTILITÁRIOS
+   ========================================================================= */
 const $ = s => document.querySelector(s);
-const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const brl = v => v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
-const store = { get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}} };
+const esc = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const brl = v => Number(v).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const r2 = n => Math.round(n*100)/100;
+const store = { get(k,s=localStorage){try{return JSON.parse(s.getItem(k))}catch(e){return null}}, set(k,v,s=localStorage){try{s.setItem(k,JSON.stringify(v))}catch(e){}} };
+const ss = { get:k=>store.get(k,sessionStorage), set:(k,v)=>store.set(k,v,sessionStorage) };
 const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now()+"-"+Math.random().toString(16).slice(2));
 const getCookie = n => (document.cookie.match("(^|;)\\s*"+n+"=([^;]*)")||[])[2] || "";
 const setCookie = (n,v,days) => { document.cookie = n+"="+v+";path=/;max-age="+days*86400+";SameSite=Lax"+(location.protocol==="https:"?";Secure":""); };
+async function sha256(v){ const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""); }
+const api = (path, body) => fetch(CFG.API+path, body ? {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)} : {}).then(r=>r.json());
 
-/* ================= ESTADO ================= */
-const S = { consent: store.get("consent"), cart:{}, buyer: store.get("buyer")||null, order:null, ev:EVENTS[0], log:[] };
+/* =========================================================================
+   ESTADO
+   ========================================================================= */
+const S = { consent: store.get("consent"), catalog:[], ev:null, sector:null, batch:null, cart: ss.get("cart")||{}, buyer: store.get("buyer"), payment:null, order: ss.get("order"), log:[] };
 let anonId = store.get("anon_id"); if(!anonId){anonId=uuid(); store.set("anon_id",anonId);}
 
-/* ================= ORIGEM: UTMs e click IDs (primeiro toque + último toque) ================= */
-(function captureSource(){
-  const p = new URLSearchParams(location.search), keys=["utm_source","utm_medium","utm_campaign","utm_content","utm_term","fbclid","gclid","ttclid"];
-  const now = {}; keys.forEach(k=>{ if(p.get(k)) now[k]=p.get(k); });
-  if (Object.keys(now).length){ now.ts=Date.now(); now.landing=location.pathname; store.set("last_touch",now); if(!store.get("first_touch")) store.set("first_touch",now); }
-  if (now.fbclid && !getCookie("_fbc")) setCookie("_fbc","fb.1."+Date.now()+"."+now.fbclid,90);
+/* =========================================================================
+   ATRIBUIÇÃO: UTMs + click IDs (primeiro e último toque), cookies das plataformas
+   ========================================================================= */
+const CLICK_KEYS = ["utm_source","utm_medium","utm_campaign","utm_content","utm_term","utm_id","fbclid","gclid","gbraid","wbraid","ttclid"];
+(function(){
+  const p=new URLSearchParams(location.search), now={};
+  CLICK_KEYS.forEach(k=>{ if(p.get(k)) now[k]=p.get(k); });
+  if(Object.keys(now).length){ now.ts=new Date().toISOString(); now.landing_page=location.href.split("#")[0]; now.referrer=document.referrer||null; store.set("last_touch",now); if(!store.get("first_touch")) store.set("first_touch",now); }
+  if(now.fbclid) setCookie("_fbc","fb.1."+Date.now()+"."+now.fbclid,90);
+  if(now.ttclid) setCookie("ttclid",now.ttclid,30);
+  if(now.gclid) setCookie("gclid_fallback",now.gclid,90);
 })();
 function ensureFbp(){ if(!getCookie("_fbp")) setCookie("_fbp","fb.1."+Date.now()+"."+Math.floor(Math.random()*1e10),90); }
-
-/* ================= PIXEL ================= */
-function loadPixel(){
-  if (window.fbq) return;
-  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
-  fbq('set','autoConfig',false,CFG.PIXEL_ID); // desliga eventos automáticos (SubscribedButtonClick etc.)
-  fbq('init', CFG.PIXEL_ID, matchData());
+const gaClientId = () => { const c=getCookie("_ga"); const m=c.match(/GA\d\.\d\.(\d+\.\d+)/); return m?m[1]:null; };
+function attribution(){
+  const lt=store.get("last_touch")||{}, ft=store.get("first_touch")||{};
+  return { external_id:anonId, fbp:getCookie("_fbp")||null, fbc:getCookie("_fbc")||null, ttp:getCookie("_ttp")||null, ttclid:lt.ttclid||getCookie("ttclid")||null,
+    gclid:lt.gclid||getCookie("gclid_fallback")||null, gbraid:lt.gbraid||null, wbraid:lt.wbraid||null, gcl_aw:getCookie("_gcl_aw")||null, ga_client_id:gaClientId(),
+    utm:{source:lt.utm_source||null,medium:lt.utm_medium||null,campaign:lt.utm_campaign||null,content:lt.utm_content||null,term:lt.utm_term||null},
+    first_touch:ft, last_touch:lt, page_url:location.href, user_agent:navigator.userAgent };
 }
-function matchData(){ // correspondência avançada: o Pixel criptografa (hash) no navegador
+
+/* =========================================================================
+   PLATAFORMAS NO NAVEGADOR (só com consentimento)
+   ========================================================================= */
+function loadMeta(){
+  if(window.fbq || !CFG.META_PIXEL_ID) return;
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq('set','autoConfig',false,CFG.META_PIXEL_ID);
+  fbq('init', CFG.META_PIXEL_ID, metaMatch());
+}
+function loadTikTok(){
+  if(window.ttq || !CFG.TIKTOK_PIXEL_ID) return;
+  !function(w,d,t){w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie","holdConsent","revokeConsent","grantConsent"],ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.instance=function(t){for(var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e},ttq.load=function(e,n){var r="https://analytics.tiktok.com/i18n/pixel/events.js";ttq._i=ttq._i||{},ttq._i[e]=[],ttq._i[e]._u=r,ttq._t=ttq._t||{},ttq._t[e]=+new Date,ttq._o=ttq._o||{},ttq._o[e]=n||{};var o=d.createElement("script");o.type="text/javascript",o.async=!0,o.src=r+"?sdkid="+e+"&lib="+t;var a=d.getElementsByTagName("script")[0];a.parentNode.insertBefore(o,a)};ttq.load(CFG.TIKTOK_PIXEL_ID);ttq.grantConsent&&ttq.grantConsent();}(window,document,'ttq');
+}
+function metaMatch(){
   const b=S.buyer||{}, d={external_id:anonId, country:"br"};
   if(b.email) d.em=b.email.trim().toLowerCase();
   if(b.phone){let p=b.phone.replace(/\D/g,""); if(!p.startsWith("55")) p="55"+p; d.ph=p;}
-  if(b.first) d.fn=b.first.trim().toLowerCase(); if(b.last) d.ln=b.last.trim().toLowerCase();
-  if(b.city) d.ct=b.city.toLowerCase().replace(/[^a-z]/g,""); if(b.st) d.st=b.st.toLowerCase(); if(b.zip) d.zp=b.zip.replace(/\D/g,"");
+  if(b.first_name) d.fn=b.first_name.trim().toLowerCase(); if(b.last_name) d.ln=b.last_name.trim().toLowerCase();
+  if(b.postal_code) d.zp=b.postal_code.replace(/\D/g,"");
+  if(S.ev){ d.ct=S.ev.city.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z]/g,""); d.st=S.ev.state.toLowerCase(); }
   return d;
 }
-function serverUserData(){ const m=matchData(); return {em:m.em,ph:m.ph,fn:m.fn,ln:m.ln,ct:m.ct,st:m.st,zp:m.zp,country:m.country,external_id:anonId}; }
-
-/* ================= RASTREAMENTO: um evento → dataLayer + Pixel + CAPI com o MESMO event_id ================= */
-const GA4 = {PageView:"page_view",ViewContent:"view_item",AddToCart:"add_to_cart",InitiateCheckout:"begin_checkout",AddPaymentInfo:"add_payment_info",Purchase:"purchase"};
-function track(name, custom={}, fixedId){
-  const event_id = fixedId || (name.toLowerCase()+"_"+uuid());
-  const row = {t:new Date().toLocaleTimeString("pt-BR"), name, event_id, browser:"—", server:"aguardando…", serverCls:"wait", detail:null};
-  S.log.unshift(row); renderDbg();
-  // 1) dataLayer (GTM / GA4)
-  const items = (custom.contents||[]).map(c=>({item_id:c.id,item_name:c.name||c.id,price:c.item_price,quantity:c.quantity}));
-  dataLayer.push({ecommerce:null});
-  dataLayer.push({event:GA4[name]||name, meta_event:name, event_id, ecommerce: custom.value!=null ? {currency:CFG.CURRENCY,value:custom.value,transaction_id:custom.order_id,items} : undefined});
-  if (S.consent!=="granted"){ row.browser="sem consentimento"; row.server="não enviado (sem consentimento)"; row.serverCls="bad"; renderDbg(); return event_id; }
-  // 2) Pixel (navegador)
-  if (window.fbq){ name==="PageView" ? fbq('track','PageView',{}, {eventID:event_id}) : fbq('track', name, custom, {eventID:event_id}); row.browser="enviado"; }
-  else row.browser="Pixel não carregou";
-  // 3) Servidor (CAPI)
-  const body = {event_name:name, event_id, event_source_url:location.href, user_agent:navigator.userAgent, fbp:getCookie("_fbp"), fbc:getCookie("_fbc"), user_data:serverUserData(), custom_data:custom};
-  fetch(CFG.CAPI_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),keepalive:true})
-    .then(r=>r.json()).then(j=>{
-      row.detail=j;
-      if(j.meta && j.meta.events_received){ row.server="recebido ("+j.meta.events_received+") · "+(j.test_event_code?"teste "+j.test_event_code:"produção"); row.serverCls="ok"; }
-      else { row.server="erro: "+((j.meta&&j.meta.error&&j.meta.error.message)||j.error||"status "+j.status); row.serverCls="bad"; }
-      renderDbg();
-    }).catch(e=>{row.server="falha de rede: "+e.message; row.serverCls="bad"; renderDbg();});
-  return event_id;
+function googleUserData(){ // Enhanced Conversions (Google faz o hash)
+  const b=S.buyer; if(!b) return null; let p=b.phone.replace(/\D/g,""); if(!p.startsWith("55")) p="55"+p;
+  return {email:b.email.trim().toLowerCase(), phone_number:"+"+p, address:{first_name:b.first_name.trim(), last_name:b.last_name.trim(), postal_code:b.postal_code.replace(/\D/g,""), city:S.ev?S.ev.city:null, region:S.ev?S.ev.state:null, country:"BR"}};
+}
+async function identifyAll(){
+  if(window.fbq) fbq('init', CFG.META_PIXEL_ID, metaMatch());
+  const ud=googleUserData(); if(ud && (CFG.GA4_ID||CFG.ADS_ID)) gtag('set','user_data',ud);
+  if(window.ttq && S.buyer){ const p="+"+ud.phone_number.replace(/\D/g,""); ttq.identify({email:await sha256(ud.email), phone_number:await sha256(p), external_id:await sha256(anonId)}); }
 }
 
-/* ================= CONSENTIMENTO ================= */
-function applyConsent(v){
-  S.consent=v; store.set("consent",v); $("#consent").hidden=true;
-  if(v==="granted"){ gtag('consent','update',{ad_storage:'granted',analytics_storage:'granted',ad_user_data:'granted',ad_personalization:'granted'}); ensureFbp(); loadPixel(); dataLayer.push({event:"consent_granted"}); route(); }
+/* =========================================================================
+   CAMADA DE EVENTOS — 1 evento → dataLayer + GA4 + Meta + TikTok (+ servidor), mesmo event_id
+   ========================================================================= */
+const MAP = { // nome GA4 → [Meta, tipo Meta, TikTok]
+  page_view:["PageView","std",null], view_item_list:[null,null,null], view_item:["ViewContent","std","ViewContent"],
+  select_sector:["SelectSector","custom","SelectSector"], select_ticket_batch:["SelectTicketBatch","custom","SelectTicketBatch"],
+  add_to_cart:["AddToCart","std","AddToCart"], remove_from_cart:["RemoveFromCart","custom",null], begin_checkout:["InitiateCheckout","std","InitiateCheckout"],
+  add_payment_info:["AddPaymentInfo","std","AddPaymentInfo"], pix_generated:["PixGenerated","custom","PlaceAnOrder"], purchase:["Purchase","std","CompletePayment"]
+};
+const evInfo = () => S.ev ? {event_id:S.ev.event_id,event_name:S.ev.event_name,event_date:S.ev.event_date,event_time:S.ev.event_time,venue:S.ev.venue,city:S.ev.city,state:S.ev.state,country:S.ev.country,organizer:S.ev.organizer,category:S.ev.category} : null;
+function gaItem(t, q){ // t = ingresso do catálogo (valores do back-end)
+  return {item_id:t.item_id, item_name:`${S.ev.event_name} - ${t.sector_name} - ${t.ticket_type}`, item_brand:S.ev.organizer, item_category:"Ingresso",
+    item_category2:t.sector_name, item_category3:t.ticket_type, item_variant:t.batch_name, affiliation:CFG.SITE, location_id:S.ev.city, price:Number(t.price), quantity:parseInt(q,10)};
 }
+function metaData(ec){ if(!ec) return {}; const it=ec.items||[];
+  const d={currency:ec.currency, value:ec.value, content_type:"product", content_ids:it.map(i=>i.item_id), contents:it.map(i=>({id:i.item_id,quantity:i.quantity,item_price:i.price})), num_items:it.reduce((s,i)=>s+i.quantity,0)};
+  if(S.ev) d.content_name=S.ev.event_name; if(ec.transaction_id) d.order_id=ec.transaction_id; if(ec.payment_type) d.payment_type=ec.payment_type;
+  if(ec.sector_name) d.sector_name=ec.sector_name; if(ec.batch_name) d.batch_name=ec.batch_name; return d; }
+function ttData(ec){ if(!ec) return {}; return {currency:ec.currency, value:ec.value, content_type:"product", contents:(ec.items||[]).map(i=>({content_id:i.item_id,content_name:i.item_name,price:i.price,quantity:i.quantity})), ...(ec.transaction_id?{order_id:ec.transaction_id}:{})}; }
+
+function emit(name, ecommerce, opts={}){
+  const event_id = opts.event_id || (name+"_"+uuid());
+  const [mName,mType,tName] = MAP[name] || [null,null,null];
+  const row = {t:new Date().toLocaleTimeString("pt-BR"), name, map:[mName,tName].filter(Boolean).join(" · "), event_id, browser:[], server:"—", serverCls:"off", detail:null};
+  S.log.unshift(row);
+  // dataLayer (GTM) — formatos: números, BRL, quantity inteiro, IDs string
+  const dl = {event:name, event_id, event_info:evInfo(), user:{external_id:anonId, logged_in:false}};
+  if(ecommerce){ dataLayer.push({ecommerce:null}); dl.ecommerce = ecommerce; }
+  const ud = googleUserData(); if(ud && (name==="begin_checkout"||name==="add_payment_info"||name==="pix_generated"||name==="purchase")) dl.user_data = ud;
+  if(opts.extra) Object.assign(dl, opts.extra);
+  dataLayer.push(dl); row.browser.push("dataLayer");
+  if(S.consent!=="granted"){ row.browser.push("sem consentimento: plataformas bloqueadas"); renderDbg(); return event_id; }
+  // GA4 + Google Ads
+  if(CFG.GA4_ID){ gtag('event', name, {send_to:CFG.GA4_ID, event_id, ...(ecommerce||{}), ...(name==="page_view"?{page_location:location.href,page_title:document.title}:{})}); row.browser.push("GA4"); }
+  if(CFG.ADS_ID && CFG.ADS_PURCHASE_LABEL && name==="purchase"){ gtag('event','conversion',{send_to:CFG.ADS_ID+"/"+CFG.ADS_PURCHASE_LABEL, value:ecommerce.value, currency:ecommerce.currency, transaction_id:ecommerce.transaction_id}); row.browser.push("Google Ads"); }
+  // Meta
+  if(window.fbq && mName){ const d=metaData(ecommerce); mType==="std" ? fbq('track',mName,d,{eventID:event_id}) : fbq('trackCustom',mName,d,{eventID:event_id}); row.browser.push("Meta"); }
+  // TikTok
+  if(window.ttq && name==="page_view") { ttq.page(); row.browser.push("TikTok"); }
+  else if(window.ttq && tName){ ttq.track(tName, ttData(ecommerce), {event_id}); row.browser.push("TikTok"); }
+  // Servidor (Meta CAPI) — exceto Purchase, que sai do webhook
+  if(mName && name!=="purchase"){
+    row.server="aguardando…"; row.serverCls="wait";
+    api("/capi",{event_name:mName, event_id, event_source_url:location.href, user_agent:navigator.userAgent, fbp:getCookie("_fbp"), fbc:getCookie("_fbc"),
+      user_data:{...metaMatch()}, custom_data:metaData(ecommerce)})
+      .then(j=>{ row.detail=j; if(j.meta&&j.meta.events_received){row.server="Meta CAPI ✓ ("+(j.test_event_code||"produção")+")";row.serverCls="ok";} else {row.server="erro: "+((j.meta&&j.meta.error&&j.meta.error.message)||j.error);row.serverCls="bad";} renderDbg(); })
+      .catch(e=>{row.server="falha: "+e.message;row.serverCls="bad";renderDbg();});
+  }
+  if(opts.server){ row.server=opts.server.text; row.serverCls=opts.server.cls; row.detail=opts.server.detail; }
+  renderDbg(); return event_id;
+}
+function pageView(type){ dataLayer.push(pageContext(type, evInfo())); emit("page_view", null, {extra:{page_type:type}}); }
+
+/* =========================================================================
+   CONSENTIMENTO
+   ========================================================================= */
+function grantAll(){ gtag('consent','update',{ad_storage:'granted',analytics_storage:'granted',ad_user_data:'granted',ad_personalization:'granted'}); ensureFbp(); loadMeta(); loadTikTok(); }
+function applyConsent(v){ S.consent=v; store.set("consent",v); $("#consent").hidden=true; dataLayer.push({event:"consent_update", consent_status:v});
+  if(v==="granted"){ grantAll(); route(); } else { if(window.fbq) fbq('consent','revoke'); renderDbg(); } }
 $("#cAccept").onclick=()=>applyConsent("granted"); $("#cDeny").onclick=()=>applyConsent("denied");
-if(!S.consent) $("#consent").hidden=false; else if(S.consent==="granted"){ ensureFbp(); loadPixel(); gtag('consent','update',{ad_storage:'granted',analytics_storage:'granted',ad_user_data:'granted',ad_personalization:'granted'}); }
+if(!S.consent) $("#consent").hidden=false; else if(S.consent==="granted") grantAll();
 
-/* ================= CARRINHO ================= */
-const cartItems = () => S.ev.sectors.filter(s=>S.cart[s.id]>0).map(s=>({id:s.id,name:s.name,quantity:S.cart[s.id],item_price:s.price}));
-const cartTotal = () => cartItems().reduce((a,i)=>a+i.quantity*i.item_price,0);
-const cartData = extra => ({value:cartTotal(), currency:CFG.CURRENCY, content_type:"product", content_ids:cartItems().map(i=>i.id), contents:cartItems(), num_items:cartItems().reduce((a,i)=>a+i.quantity,0), content_name:S.ev.name, ...extra});
+/* =========================================================================
+   CATÁLOGO (preços do back-end) e carrinho
+   ========================================================================= */
+const tickets = ev => ev.sectors.flatMap(s=>s.batches.flatMap(b=>b.tickets.map(t=>({...t,sector_id:s.sector_id,sector_name:s.sector_name,batch_id:b.batch_id,batch_name:b.batch_name}))));
+const findT = id => S.ev && tickets(S.ev).find(t=>t.item_id===id);
+const cartItems = () => S.ev ? Object.entries(S.cart).filter(([id,q])=>q>0 && findT(id)).map(([id,q])=>gaItem(findT(id),q)) : [];
+const subtotal = () => r2(cartItems().reduce((s,i)=>s+i.price*i.quantity,0));
+const cartEc = extra => ({currency:CFG.CURRENCY, value:subtotal(), items:cartItems(), ...extra});
+const saveCart = () => ss.set("cart", S.cart);
 
-/* ================= TELAS ================= */
-const poster = (ev,big) => `<svg class="poster" viewBox="0 0 320 180" role="img" aria-label="Cartaz de ${esc(ev.name)}"><rect width="320" height="180" fill="${ev.colors[2]}"/><circle cx="250" cy="40" r="${big?70:60}" fill="${ev.colors[1]}"/><path d="M0 180 L0 120 Q80 70 160 120 T320 110 L320 180Z" fill="${ev.colors[0]}"/><path d="M0 180 L0 150 Q90 120 180 150 T320 140 L320 180Z" fill="${ev.colors[1]}" opacity=".55"/><text x="18" y="38" font-family="Archivo" font-weight="800" font-size="20" fill="#fff">${esc(ev.name)}</text></svg>`;
-function steps(n){ $("#steps").innerHTML=["Evento","Ingressos","Identificação","Pagamento","Pronto"].map((s,i)=>`<span class="${i===n?"on":""}">${i+1}. ${s}</span>`).join(" ›&nbsp;"); }
+/* =========================================================================
+   TELAS
+   ========================================================================= */
+const COLORS = {"noite-de-verao-2027":["#ff5a5f","#ffd23f","#12101f"],"samba-do-cerrado":["#1f9d6b","#ffd23f","#12101f"],"rock-na-praca":["#5b5bd6","#ff5a5f","#12101f"]};
+const fmtDate = (d,t) => new Date(d+"T12:00:00").toLocaleDateString("pt-BR",{weekday:"short",day:"numeric",month:"long",year:"numeric"})+" · "+t.replace(":00","h");
+const poster = ev => { const c=COLORS[ev.event_id]||COLORS["noite-de-verao-2027"]; return `<svg class="poster" viewBox="0 0 320 180" role="img" aria-label="Cartaz de ${esc(ev.event_name)}"><rect width="320" height="180" fill="${c[2]}"/><circle cx="250" cy="40" r="62" fill="${c[1]}"/><path d="M0 180 L0 120 Q80 70 160 120 T320 110 L320 180Z" fill="${c[0]}"/><path d="M0 180 L0 150 Q90 120 180 150 T320 140 L320 180Z" fill="${c[1]}" opacity=".55"/><text x="18" y="38" font-family="Archivo" font-weight="800" font-size="20" fill="#fff">${esc(ev.event_name)}</text></svg>`; };
+const steps = n => { $("#steps").innerHTML=["Evento","Ingressos","Identificação","Pagamento","PIX","Pronto"].map((s,i)=>`<span class="${i===n?"on":""}">${i+1}. ${s}</span>`).join(" ›&nbsp;"); };
+const go = h => { location.hash = h; };
 
 const V = {
-  home(){ steps(-1); $("#app").innerHTML = `<h1>Ingressos sem fila, sem susto.</h1><p class="meta" style="max-width:60ch">Site modelo para testar rastreamento: cada passo dispara o mesmo evento pelo navegador (Pixel) e pelo servidor (API de Conversões), com o mesmo <code>event_id</code>.</p>
-      <div class="grid" style="margin-top:24px">${EVENTS.map(e=>`<a class="card" href="#${e.id}" style="text-decoration:none">${poster(e)}<div class="pad"><h3>${esc(e.name)}</h3><div class="meta">${esc(e.date)}<br>${esc(e.place)}</div><div class="price" style="margin-top:8px">a partir de ${brl(Math.min(...e.sectors.map(s=>s.price)))}</div></div></a>`).join("")}</div>
+  home(){ steps(-1); S.ev=null;
+    $("#app").innerHTML = `<h1>Ingressos sem fila, sem susto.</h1><p class="meta" style="max-width:62ch">Site modelo de rastreamento: cada passo vira um evento no dataLayer, no Pixel da Meta, no GA4/Ads e no TikTok, com o mesmo <code>event_id</code> no servidor. A compra só conta depois que o pagamento é aprovado.</p>
+      <div class="grid" style="margin-top:24px">${S.catalog.map(e=>`<a class="card" href="#${esc(e.event_id)}" style="text-decoration:none">${poster(e)}<div class="pad"><h3>${esc(e.event_name)}</h3><div class="meta">${esc(fmtDate(e.event_date,e.event_time))}<br>${esc(e.venue)} · ${esc(e.city)}, ${esc(e.state)}</div><div class="price" style="margin-top:8px">a partir de ${brl(Math.min(...tickets(e).map(t=>t.price)))}</div></div></a>`).join("")}</div>
       <p class="note" style="margin-top:24px">Eventos fictícios, criados só para teste.</p>`;
-    track("PageView"); },
-  event(ev){ S.ev=ev; if(!S.order) S.cart=S.cart||{}; steps(1);
-    $("#app").innerHTML = `<div class="ev"><div>${poster(ev,true)}<h1 style="margin-top:20px">${esc(ev.name)}</h1><div class="meta">${esc(ev.date)} · ${esc(ev.place)}</div><p>Line-up fictício, abertura dos portões às 17h, classificação 18 anos. Meia-entrada mediante documento na entrada.</p></div>
-      <div class="card"><div id="sectors">${ev.sectors.map(s=>`<div class="row"><div><strong>${esc(s.name)}</strong><div class="price">${brl(s.price)}</div></div><div class="qty"><button data-m="${s.id}" aria-label="Remover">−</button><span id="q-${s.id}">${S.cart[s.id]||0}</span><button data-p="${s.id}" aria-label="Adicionar">+</button></div></div>`).join("")}</div>
-      <div class="total"><span>Total</span><strong id="tot">${brl(cartTotal())}</strong></div><div class="pad"><button class="btn" id="go" style="width:100%" ${cartTotal()?"":"disabled"}>Continuar</button></div></div></div>`;
-    $("#sectors").onclick = e => { const p=e.target.dataset.p, m=e.target.dataset.m; const id=p||m; if(!id) return;
-      const s=ev.sectors.find(x=>x.id===id); S.cart[id]=Math.max(0,Math.min(8,(S.cart[id]||0)+(p?1:-1))); $("#q-"+id).textContent=S.cart[id]; $("#tot").textContent=brl(cartTotal()); $("#go").disabled=!cartTotal();
-      if(p) track("AddToCart",{value:s.price,currency:CFG.CURRENCY,content_type:"product",content_ids:[s.id],contents:[{id:s.id,name:s.name,quantity:1,item_price:s.price}],content_name:ev.name}); };
-    $("#go").onclick = () => { track("InitiateCheckout", cartData()); location.hash="identificacao"; };
-    track("PageView"); track("ViewContent",{content_type:"product",content_ids:ev.sectors.map(s=>s.id),content_name:ev.name,content_category:"evento",value:Math.min(...ev.sectors.map(s=>s.price)),currency:CFG.CURRENCY}); },
-  identificacao(){ if(!cartTotal()) return location.hash=S.ev.id; steps(2); const b=S.buyer||{};
-    $("#app").innerHTML = `<h2>Quem vai usar os ingressos?</h2><p class="meta">${esc(S.ev.name)} · ${cartItems().map(i=>i.quantity+"× "+esc(i.name)).join(", ")} · <strong>${brl(cartTotal())}</strong></p>
-      <form id="f"><div class="two"><label>Nome<input name="first" required autocomplete="given-name" value="${esc(b.first||"")}"></label><label>Sobrenome<input name="last" required autocomplete="family-name" value="${esc(b.last||"")}"></label></div>
-      <label>E-mail<input name="email" type="email" required autocomplete="email" value="${esc(b.email||"")}"></label>
-      <div class="two"><label>Celular com DDD<input name="phone" type="tel" required autocomplete="tel" placeholder="(61) 99999-9999" value="${esc(b.phone||"")}"></label><label>CEP<input name="zip" inputmode="numeric" autocomplete="postal-code" value="${esc(b.zip||"")}"></label></div>
-      <p class="note">Use dados de teste ou os seus: e-mail e telefone vão criptografados (hash) para a Meta.</p><button class="btn">Ir para o pagamento</button></form>`;
-    $("#f").onsubmit = e => { e.preventDefault(); const fd=Object.fromEntries(new FormData(e.target)); S.buyer={...fd, city:S.ev.city, st:S.ev.st}; store.set("buyer",S.buyer);
-      if(window.fbq) fbq('init', CFG.PIXEL_ID, matchData()); // atualiza a correspondência avançada no Pixel
-      track("AddPaymentInfo", cartData({payment_type:"pix"})); location.hash="pagamento"; };
-    track("PageView"); },
-  pagamento(){ if(!cartTotal()||!S.buyer) return location.hash=S.ev.id; steps(3);
-    S.order = S.order || {id:"PED-"+Date.now().toString(36).toUpperCase(), items:cartItems(), total:cartTotal(), status:"pendente"};
-    const code="00020126580014BR.GOV.BCB.PIX0136"+S.order.id+"-TESTE-SEM-VALOR5204000053039865802BR5913INGRESSOCERTO6008BRASILIA6304ABCD";
-    $("#app").innerHTML = `<h2>Pague com PIX</h2><p class="meta">Pedido <strong>${esc(S.order.id)}</strong> · ${brl(S.order.total)} · status: <strong id="st">${S.order.status}</strong></p>
-      <div class="card pad pix"><svg class="qr" viewBox="0 0 29 29" aria-label="QR code fictício">${qr(S.order.id)}</svg>
-      <div><p><strong>PIX simulado — nenhum valor é cobrado.</strong></p><p class="note">Copia e cola (fictício):</p><code>${esc(code)}</code>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="btn ok" id="pay">Simular pagamento aprovado</button><button class="btn alt" id="copy">Copiar código</button></div>
-      <p class="note" style="margin-top:12px">O botão faz o papel do webhook do gateway: o servidor confirma e envia o Purchase pela API de Conversões; em seguida a página envia o mesmo Purchase pelo Pixel com o mesmo event_id.</p></div></div>`;
-    $("#copy").onclick=()=>navigator.clipboard&&navigator.clipboard.writeText(code).catch(()=>{});
-    $("#pay").onclick = () => { $("#pay").disabled=true; S.order.status="pago"; $("#st").textContent="pago";
-      S.order.event_id = track("Purchase", cartData({order_id:S.order.id}), "purchase_"+S.order.id);
-      setTimeout(()=>location.hash="confirmado",600); };
-    track("PageView"); },
-  confirmado(){ if(!S.order||S.order.status!=="pago") return location.hash="home"; steps(4); const o=S.order;
-    $("#app").innerHTML = `<h2>Compra confirmada!</h2><p class="meta">Enviamos os ingressos para ${esc(S.buyer.email)}.</p>
-      <div class="ticket"><div class="l"><h3>${esc(S.ev.name)}</h3><div>${esc(S.ev.date)}</div><div>${o.items.map(i=>i.quantity+"× "+esc(i.name)).join("<br>")}</div><p style="margin:.6em 0 0"><strong>${brl(o.total)}</strong> · ${esc(o.id)}</p></div><div class="r">INGRESSO DE TESTE</div></div>
-      <p class="note" style="margin-top:16px">event_id do Purchase: <code>${esc(o.event_id)}</code> — o mesmo nos dois lados.</p>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="again">Fazer outra compra de teste</button></div>`;
-    $("#again").onclick=()=>{S.order=null;S.cart={};location.hash="home";};
-    track("PageView"); }
+    pageView("home");
+    emit("view_item_list", {item_list_id:"home", item_list_name:"Próximos eventos", items:S.catalog.map((e,i)=>{const t=tickets(e).sort((a,b)=>a.price-b.price)[0]; return {item_id:t.item_id,item_name:e.event_name,item_brand:e.organizer,item_category:"Ingresso",item_variant:t.batch_name,price:Number(t.price),quantity:1,index:i,item_list_id:"home"};})});
+  },
+  event(ev){ S.ev=ev; ss.set("ev_ctx", evInfo()); steps(1);
+    if(!S.sector) S.sector = null;
+    const sec = ev.sectors.find(s=>s.sector_id===S.sector), bat = sec && sec.batches.find(b=>b.batch_id===S.batch);
+    $("#app").innerHTML = `<div class="ev"><div>${poster(ev)}<h1 style="margin-top:20px">${esc(ev.event_name)}</h1><div class="meta">${esc(fmtDate(ev.event_date,ev.event_time))} · ${esc(ev.venue)} · ${esc(ev.city)}, ${esc(ev.state)}</div><p>Line-up fictício, portões às 17h, classificação 18 anos. Meia-entrada mediante documento na entrada. Taxa de serviço de 10% no checkout.</p></div>
+      <div class="card"><div class="lbl">1. Escolha o setor</div><div class="chips" id="sectors">${ev.sectors.map(s=>`<button class="chip ${s.sector_id===S.sector?"on":""}" data-s="${esc(s.sector_id)}">${esc(s.sector_name)}</button>`).join("")}</div>
+      ${sec?`<div class="lbl">2. Escolha o lote</div><div class="chips" id="batches">${sec.batches.map(b=>`<button class="chip ${b.batch_id===S.batch?"on":""}" data-b="${esc(b.batch_id)}">${esc(b.batch_name)}</button>`).join("")}</div>`:""}
+      ${bat?`<div class="lbl">3. Quantidade</div><div id="tk">${bat.tickets.map(t=>{const T=findT(t.item_id);return `<div class="row"><div><strong>${esc(T.ticket_type)}</strong><div class="price">${brl(T.price)}</div></div><div class="qty"><button data-m="${esc(T.item_id)}" aria-label="Remover">−</button><span>${S.cart[T.item_id]||0}</span><button data-p="${esc(T.item_id)}" aria-label="Adicionar">+</button></div></div>`}).join("")}</div>`:`<p class="pad note">Escolha um setor e um lote para ver os ingressos.</p>`}
+      <div class="total"><span>Subtotal</span><strong>${brl(subtotal())}</strong></div><div class="pad"><button class="btn" id="go" style="width:100%" ${subtotal()?"":"disabled"}>Continuar</button></div></div></div>`;
+    $("#sectors").onclick = e => { const id=e.target.dataset.s; if(!id) return; const s=ev.sectors.find(x=>x.sector_id===id); S.sector=id; S.batch=null;
+      const its=s.batches.flatMap(b=>b.tickets.map(t=>gaItem(findT(t.item_id),1)));
+      emit("select_sector",{currency:CFG.CURRENCY, value:Math.min(...its.map(i=>i.price)), items:its, sector_id:s.sector_id, sector_name:s.sector_name}); V.event(ev); };
+    const bb=$("#batches"); if(bb) bb.onclick = e => { const id=e.target.dataset.b; if(!id) return; const b=sec.batches.find(x=>x.batch_id===id); S.batch=id;
+      const its=b.tickets.map(t=>gaItem(findT(t.item_id),1));
+      emit("select_ticket_batch",{currency:CFG.CURRENCY, value:Math.min(...its.map(i=>i.price)), items:its, sector_id:sec.sector_id, sector_name:sec.sector_name, batch_id:b.batch_id, batch_name:b.batch_name}); V.event(ev); };
+    const tk=$("#tk"); if(tk) tk.onclick = e => { const p=e.target.dataset.p, m=e.target.dataset.m, id=p||m; if(!id) return; const T=findT(id), cur=S.cart[id]||0;
+      if(m && !cur) return; S.cart[id]=Math.max(0,Math.min(8,cur+(p?1:-1))); saveCart();
+      const it=gaItem(T,1); emit(p?"add_to_cart":"remove_from_cart",{currency:CFG.CURRENCY, value:it.price, items:[it]}); V.event(ev); };
+    $("#go").onclick = () => { emit("begin_checkout", cartEc()); go("identificacao"); };
+  },
+  identificacao(){ if(!S.ev||!subtotal()) return go(S.ev?S.ev.event_id:"home"); steps(2); const b=S.buyer||{};
+    $("#app").innerHTML = `<h2>Quem vai usar os ingressos?</h2><p class="meta">${esc(S.ev.event_name)} · ${cartItems().map(i=>i.quantity+"× "+esc(i.item_category2+" "+i.item_category3)).join(", ")} · <strong>${brl(subtotal())}</strong> + taxa</p>
+      <form id="f"><div class="two"><label>Nome<input name="first_name" required autocomplete="given-name" value="${esc(b.first_name)}"></label><label>Sobrenome<input name="last_name" required autocomplete="family-name" value="${esc(b.last_name)}"></label></div>
+      <label>E-mail<input name="email" type="email" required autocomplete="email" value="${esc(b.email)}"></label>
+      <div class="two"><label>Celular com DDD<input name="phone" type="tel" required autocomplete="tel" placeholder="(61) 99999-9999" value="${esc(b.phone)}"></label><label>CEP<input name="postal_code" required inputmode="numeric" autocomplete="postal-code" value="${esc(b.postal_code)}"></label></div>
+      <p class="note">Dados de teste. E-mail e telefone vão criptografados (hash) para Meta, Google e TikTok.</p><button class="btn">Continuar para o pagamento</button></form>`;
+    $("#f").onsubmit = async e => { e.preventDefault(); S.buyer=Object.fromEntries(new FormData(e.target)); store.set("buyer",S.buyer); await identifyAll(); go("pagamento"); };
+    pageView("checkout"); },
+  pagamento(){ if(!S.ev||!subtotal()||!S.buyer) return go(S.ev?S.ev.event_id:"home"); steps(3);
+    const fee=r2(subtotal()*0.10);
+    $("#app").innerHTML = `<h2>Como você quer pagar?</h2>
+      <table class="sum" style="max-width:560px;width:100%;margin-bottom:16px"><tr><td>Ingressos</td><td>${brl(subtotal())}</td></tr><tr><td>Taxa de serviço (10%)</td><td>${brl(fee)}</td></tr><tr><td><strong>Total</strong></td><td><strong>${brl(subtotal()+fee)}</strong></td></tr></table>
+      <div class="pay" id="pm"><label><input type="radio" name="pm" value="pix"> PIX — aprovação na hora</label><label><input type="radio" name="pm" value="credit_card"> Cartão de crédito (desativado no modelo)</label></div>
+      <div style="margin-top:16px"><button class="btn" id="gen" disabled>Gerar PIX</button></div><p class="note" id="msg"></p>`;
+    $("#pm").onchange = e => { S.payment=e.target.value;
+      emit("add_payment_info", cartEc({payment_type:S.payment}));
+      $("#gen").disabled = S.payment!=="pix"; $("#msg").textContent = S.payment==="pix" ? "" : "Neste modelo só o PIX está ativo."; };
+    $("#gen").onclick = async () => { $("#gen").disabled=true; $("#msg").textContent="Gerando PIX…";
+      try{ const o = await api("/order?action=create",{event_slug:S.ev.event_id, items:cartItems().map(i=>({item_id:i.item_id,quantity:i.quantity})), payment_type:"pix", buyer:{...S.buyer, city:S.ev.city, state:S.ev.state, country:"BR"}, attribution:attribution()});
+        if(o.error) throw new Error(o.error); S.order=o; ss.set("order",o);
+        emit("pix_generated",{transaction_id:o.order_id, currency:o.currency, value:o.value, payment_type:"pix", items:o.items.map(clean)}, {extra:{order_status:o.status, pix_expires_at:o.pix_expires_at}});
+        go("pix");
+      }catch(err){ $("#msg").textContent="Erro ao gerar PIX: "+err.message; $("#gen").disabled=false; } };
+    pageView("payment"); },
+  pix(){ const o=S.order; if(!o) return go("home"); steps(4);
+    $("#app").innerHTML = `<h2>Pague com PIX</h2><p class="meta">Pedido <strong>${esc(o.order_id)}</strong> · ${brl(o.value)} · status: <strong id="st">${esc(o.status)}</strong></p>
+      <div class="card pad pix"><svg class="qr" viewBox="0 0 29 29" aria-label="QR code fictício">${qr(o.order_id)}</svg>
+      <div><p><strong>PIX simulado — nenhum valor é cobrado.</strong></p><p class="note">Copia e cola (fictício):</p><code>${esc(o.pix_code||"")}</code>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="btn ok" id="pay">Simular aprovação (webhook do gateway)</button><button class="btn alt" id="copy">Copiar código</button></div>
+      <p class="note" style="margin-top:12px">Gerar o PIX não é compra (evento <code>pix_generated</code>). O botão faz o papel do gateway: o servidor marca o pedido como aprovado e envia o Purchase pela API de Conversões. Esta tela consulta o status e só então abre a página de obrigado.</p></div></div>`;
+    $("#copy").onclick=()=>navigator.clipboard&&navigator.clipboard.writeText(o.pix_code||"").catch(()=>{});
+    $("#pay").onclick = async () => { $("#pay").disabled=true; const r = await api("/order?action=webhook",{order_id:o.order_id}); S.webhook=r; ss.set("webhook",r); poll(); };
+    pageView("pix"); poll(true);
+  },
+  async confirmado(){ const o0=S.order; if(!o0) return go("home"); steps(5);
+    $("#app").innerHTML = `<p class="meta">Confirmando pagamento…</p>`;
+    const o = await api("/order?action=get&id="+encodeURIComponent(o0.order_id)); // dados do back-end
+    if(o.status!=="approved"){ return go("pix"); }
+    S.order=o; ss.set("order",o);
+    const fired = store.get("purchase_sent_"+o.order_id);
+    $("#app").innerHTML = `<h2>Compra confirmada!</h2><p class="meta">Pagamento aprovado em ${esc(new Date(o.paid_at).toLocaleString("pt-BR"))}. Ingressos enviados para ${esc(S.buyer?S.buyer.email:"")}.</p>
+      <div class="ticket"><div class="l"><h3>${esc(o.event.event_name)}</h3><div>${esc(fmtDate(o.event.event_date,o.event.event_time))} · ${esc(o.event.venue)}</div><div>${o.items.map(i=>i.quantity+"× "+esc(i.item_category2+" · "+i.item_category3)).join("<br>")}</div><p style="margin:.6em 0 0"><strong>${brl(o.value)}</strong> · ${esc(o.order_id)}</p></div><div class="r">INGRESSO DE TESTE</div></div>
+      <p class="note" style="margin-top:16px">event_id do Purchase: <code>${esc(o.purchase_event_id)}</code> — o mesmo no navegador e no servidor.</p>
+      <button class="btn" id="again" style="margin-top:12px">Fazer outra compra de teste</button>`;
+    $("#again").onclick=()=>{ S.order=null; S.cart={}; S.sector=null; S.batch=null; ss.set("order",null); saveCart(); go("home"); };
+    pageView("purchase");
+    if(!fired){ store.set("purchase_sent_"+o.order_id, true);
+      const sr=(ss.get("webhook")||{}).server_results||{}; const meta=sr.meta||{};
+      emit("purchase",{transaction_id:o.order_id, affiliation:CFG.SITE, value:o.value, tax:0, shipping:0, currency:o.currency, coupon:o.coupon||undefined, payment_type:o.payment_type, items:o.items.map(clean)},
+        {event_id:o.purchase_event_id, extra:{order_status:o.status, paid_at:o.paid_at, service_fee:o.fee, subtotal:o.subtotal},
+         server:{text: meta.events_received? "Meta CAPI ✓ via webhook · TikTok: "+((sr.tiktok&&sr.tiktok.skipped)?"desligado":"enviado")+" · GA4 MP: "+((sr.ga4&&sr.ga4.skipped)?"desligado":"enviado") : "webhook: "+JSON.stringify(meta.error||meta).slice(0,120), cls: meta.events_received?"ok":"bad", detail:sr}});
+    }
+  }
 };
-function qr(seed){ let h=0; for(const c of seed) h=(h*31+c.charCodeAt(0))>>>0; let out="", rnd=()=>((h=(h*1103515245+12345)>>>0)>>16)&1;
-  const fin=(x,y)=>`<rect x="${x}" y="${y}" width="7" height="7" fill="#000"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3" fill="#000"/>`;
-  for(let y=0;y<29;y++)for(let x=0;x<29;x++){ const inF=(x<8&&y<8)||(x>20&&y<8)||(x<8&&y>20); if(!inF&&rnd()) out+=`<rect x="${x}" y="${y}" width="1" height="1"/>`; }
+const clean = i => ({item_id:i.item_id,item_name:i.item_name,item_brand:i.item_brand,item_category:i.item_category,item_category2:i.item_category2,item_category3:i.item_category3,item_variant:i.item_variant,affiliation:i.affiliation,location_id:i.location_id,price:Number(i.price),quantity:parseInt(i.quantity,10)});
+let pollT=null;
+async function poll(first){ clearTimeout(pollT); if(location.hash!=="#pix"||!S.order) return;
+  const o=await api("/order?action=get&id="+encodeURIComponent(S.order.order_id)).catch(()=>null);
+  if(o && o.status==="approved"){ S.order={...S.order,...o}; ss.set("order",S.order); return go("confirmado"); }
+  const st=$("#st"); if(st&&o) st.textContent=o.status; pollT=setTimeout(poll, 3000); }
+function qr(seed){ let h=0; for(const c of seed) h=(h*31+c.charCodeAt(0))>>>0; let out=""; const rnd=()=>((h=(h*1103515245+12345)>>>0)>>16)&1;
+  const fin=(x,y)=>`<rect x="${x}" y="${y}" width="7" height="7"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3"/>`;
+  for(let y=0;y<29;y++)for(let x=0;x<29;x++){ const f=(x<8&&y<8)||(x>20&&y<8)||(x<8&&y>20); if(!f&&rnd()) out+=`<rect x="${x}" y="${y}" width="1" height="1"/>`; }
   return out+fin(0,0)+fin(22,0)+fin(0,22); }
 
-/* ================= ROTAS (#home, #<evento>, #identificacao, #pagamento, #confirmado) ================= */
-function route(){ const h=location.hash.slice(1)||"home"; const ev=EVENTS.find(e=>e.id===h);
-  if(ev){ if(S.ev.id!==ev.id){S.cart={};S.order=null;} V.event(ev); } else (V[h]||V.home)(); window.scrollTo(0,0); }
+/* =========================================================================
+   ROTAS (#home, #<evento>, #identificacao, #pagamento, #pix, #confirmado)
+   ========================================================================= */
+let lastEvent=null;
+function route(){ const h=location.hash.slice(1)||"home"; const ev=S.catalog.find(e=>e.event_id===h);
+  if(ev){ if(lastEvent!==ev.event_id){ if(S.ev&&S.ev.event_id!==ev.event_id){S.cart={};saveCart();} S.sector=null; S.batch=null; lastEvent=ev.event_id;
+      S.ev=ev; ss.set("ev_ctx",evInfo()); pageView("event");
+      const its=tickets(ev).map(t=>gaItem(t,1)); emit("view_item",{currency:CFG.CURRENCY, value:Math.min(...its.map(i=>i.price)), items:its}); }
+    V.event(ev); }
+  else { lastEvent=null; if(!S.ev && S.order) S.ev=S.catalog.find(e=>e.event_id===S.order.event_slug)||null;
+    if(!S.ev){ const c=ss.get("ev_ctx"); if(c) S.ev=S.catalog.find(e=>e.event_id===c.event_id)||null; }
+    (V[h]||V.home)(); }
+  window.scrollTo(0,0); }
 addEventListener("hashchange", route);
 
-/* ================= PAINEL ================= */
+/* =========================================================================
+   PAINEL DE DEPURAÇÃO
+   ========================================================================= */
 function renderDbg(){
   $("#dbgToggle").textContent=`Painel de rastreamento (${S.log.length} eventos) ${$("#dbg").classList.contains("open")?"▼":"▲"}`;
-  const lt=store.get("last_touch")||{};
-  $("#dbgIds").innerHTML=[["Consentimento",S.consent||"pendente"],["_fbp",getCookie("_fbp")||"—"],["_fbc",getCookie("_fbc")||"— (abra com ?fbclid=…)"],["external_id",anonId],["UTMs",["utm_source","utm_medium","utm_campaign","utm_content","utm_term"].map(k=>lt[k]||"–").join(" / ")],["GTM",CFG.GTM_ID||"desligado"]].map(([k,v])=>`<span><span style="color:#a9a5bb">${k}:</span> <code>${esc(v)}</code></span>`).join("");
-  $("#dbgRows").innerHTML=S.log.map((r,i)=>`<tr><td>${r.t}</td><td><strong>${esc(r.name)}</strong></td><td><code>${esc(r.event_id)}</code></td><td class="${r.browser==="enviado"?"ok":"bad"}">${esc(r.browser)}</td><td class="${r.serverCls}">${esc(r.server)}${r.detail?`<details><summary>ver envio</summary><pre>${esc(JSON.stringify(r.detail.sent||r.detail,null,2))}</pre></details>`:""}</td></tr>`).join("");
+  const a=attribution(), on=v=>v?`<span class="ok">${esc(v)}</span>`:`<span class="off">desligado</span>`;
+  $("#dbgIds").innerHTML=[["Consentimento",esc(S.consent||"pendente")],["GTM",on(CFG.GTM_ID)],["Meta",on(CFG.META_PIXEL_ID)],["GA4",on(CFG.GA4_ID)],["Google Ads",on(CFG.ADS_ID&&CFG.ADS_PURCHASE_LABEL?CFG.ADS_ID:"")],["TikTok",on(CFG.TIKTOK_PIXEL_ID)],
+    ["_fbp",esc(a.fbp||"—")],["_fbc",esc(a.fbc||"—")],["gclid",esc(a.gclid||"—")],["ttclid",esc(a.ttclid||"—")],["_ttp",esc(a.ttp||"—")],["GA client_id",esc(a.ga_client_id||"—")],
+    ["UTMs",esc(Object.values(a.utm).map(v=>v||"–").join(" / "))]].map(([k,v])=>`<span><span style="color:#a9a5bb">${k}:</span> <code>${v}</code></span>`).join("");
+  $("#dbgRows").innerHTML=S.log.map(r=>`<tr><td>${r.t}</td><td><strong>${esc(r.name)}</strong><br><span style="color:#a9a5bb">${esc(r.map||"só dataLayer/GA4")}</span></td><td><code>${esc(r.event_id)}</code></td><td>${esc(r.browser.join(", "))}</td><td class="${r.serverCls}">${esc(r.server)}${r.detail?`<details><summary>ver envio</summary><pre>${esc(JSON.stringify(r.detail.sent||r.detail,null,2))}</pre></details>`:""}</td></tr>`).join("");
 }
 $("#dbgToggle").onclick=()=>{ $("#dbg").classList.toggle("open"); renderDbg(); };
-renderDbg(); route();
+
+/* =========================================================================
+   INÍCIO: carrega o catálogo do back-end
+   ========================================================================= */
+api("/order?action=catalog").then(c=>{ S.catalog=c; renderDbg(); route(); })
+  .catch(()=>{ $("#app").innerHTML=`<p class="bad">Não foi possível carregar os eventos. Tente de novo.</p>`; });
 }
 </script>
 </body>
